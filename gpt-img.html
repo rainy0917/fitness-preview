@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f3ee">
+<title>MOVE · 健康生活</title>
+<style>
+:root{
+  --bg:#f4f3ee;
+  --paper:#fff;
+  --ink:#171916;
+  --muted:#858981;
+  --line:#e9e9e2;
+  --lime:#c8f13a;
+  --lime-dark:#9ac51c;
+  --orange:#ff963d;
+  --blue:#8fc9ef;
+  --radius:25px;
+  --shadow:0 10px 35px rgba(30,35,20,.055);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#e8e8e2;
+  color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #8ebd20;outline-offset:3px}
+.app{
+  width:100%;
+  max-width:430px;
+  min-height:100vh;
+  margin:auto;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+  padding-bottom:105px;
+}
+header{
+  padding:25px 23px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.brand{
+  font-size:20px;
+  font-weight:950;
+  letter-spacing:-1.2px;
+}
+.brand span{color:#8bbd12}
+.header-right{display:flex;align-items:center;gap:10px}
+.date{font-size:11px;color:var(--muted);font-weight:600}
+.avatar{
+  width:37px;height:37px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--lime);font-size:18px;
+}
+.page{
+  display:none;
+  padding:0 19px;
+  animation:pageIn .22s ease both;
+}
+.page.active{display:block}
+@keyframes pageIn{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:end;
+  margin:16px 3px 14px;
+}
+.section-head h2{
+  font-size:24px;letter-spacing:-1px;margin:0;font-weight:850;
+}
+.section-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.eyebrow{
+  font-size:10px;letter-spacing:1.5px;
+  color:var(--muted);font-weight:800;text-transform:uppercase;
+}
+.card{
+  background:var(--paper);
+  border-radius:var(--radius);
+  padding:19px;
+  margin-bottom:13px;
+  box-shadow:var(--shadow);
+}
+.dark-card{
+  background:#171a17;color:white;
+  border-radius:29px;padding:22px;
+  position:relative;overflow:hidden;
+  margin-bottom:14px;
+}
+.dark-card:after{
+  content:"";position:absolute;
+  width:190px;height:190px;border-radius:50%;
+  border:1px solid rgba(200,241,58,.13);
+  right:-75px;bottom:-115px;
+  box-shadow:0 0 0 24px rgba(200,241,58,.035),
+             0 0 0 49px rgba(200,241,58,.025);
+  pointer-events:none;
+}
+.dark-top{display:flex;justify-content:space-between;align-items:center}
+.dark-top .eyebrow{color:#a5aaa0}
+.period-badge{
+  border:0;background:var(--lime);
+  color:#18200c;padding:9px 14px;
+  border-radius:30px;font-size:11px;font-weight:850;
+  min-width:80px;
+  transition:transform .3s ease,background .3s;
+}
+.period-badge.flip{transform:rotateY(180deg)}
+.step-number{
+  font-size:48px;line-height:1.1;
+  font-weight:900;letter-spacing:-2px;
+  margin:22px 0 3px;
+  font-variant-numeric:tabular-nums;
+}
+.step-unit{font-size:12px;color:#a7ada2}
+.progress-track{
+  height:6px;background:#333a32;
+  border-radius:20px;margin:17px 0 9px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;width:0;background:var(--lime);
+  border-radius:20px;transition:width .5s ease;
+}
+.step-bottom{
+  display:flex;justify-content:space-between;
+  color:#aab0a5;font-size:10px;
+}
+.chart-area{
+  height:125px;margin-top:18px;
+  display:flex;align-items:end;justify-content:space-around;
+  position:relative;
+}
+.bar-item{
+  height:100%;width:24px;
+  display:flex;flex-direction:column;
+  justify-content:end;align-items:center;gap:7px;
+}
+.bar{
+  width:100%;height:var(--h);
+  background:#4d5548;border-radius:8px 8px 3px 3px;
+  transition:height .45s cubic-bezier(.2,.8,.2,1),background .3s;
+}
+.bar.current{background:var(--lime)}
+.bar-day{font-size:9px;color:#929a8d}
+.ring-chart{
+  width:118px;height:118px;border-radius:50%;
+  margin:auto;
+  display:none;place-items:center;
+  background:conic-gradient(var(--lime) 0deg 270deg,#3b4238 270deg 360deg);
+  position:relative;
+}
+.ring-chart:before{
+  content:"";position:absolute;
+  width:86px;height:86px;border-radius:50%;background:#171a17;
+}
+.ring-inner{position:relative;text-align:center}
+.ring-inner strong{display:block;font-size:20px}
+.ring-inner small{font-size:9px;color:#aab0a5}
+.chart-area.month-mode .bar-item{display:none}
+.chart-area.month-mode .ring-chart{display:grid}
+.chart-caption{
+  text-align:center;font-size:10px;color:#929a8d;margin-top:9px;
+}
+.mini-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:9px;margin-bottom:14px;
+}
+.mini-stat{
+  background:white;border-radius:19px;padding:15px 11px;
+  box-shadow:var(--shadow);
+}
+.mini-stat .symbol{font-size:16px}
+.mini-stat strong{display:block;font-size:17px;margin:10px 0 3px}
+.mini-stat span{font-size:9px;color:var(--muted)}
+.plan-card{
+  background:var(--lime);border-radius:25px;
+  padding:18px;margin-bottom:14px;
+}
+.plan-top{display:flex;justify-content:space-between;align-items:center}
+.plan-card h3{font-size:18px;margin:12px 0 5px}
+.plan-card p{font-size:11px;margin:0;color:#45551e;line-height:1.6}
+.plan-action{
+  border:0;background:#171a17;color:white;
+  border-radius:50%;width:35px;height:35px;
+  font-size:18px;
+}
+.plan-footer{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-top:14px;
+  font-size:10px;font-weight:700;
+}
+.plan-dots{display:flex;gap:4px}
+.plan-dots i{width:5px;height:5px;border-radius:50%;background:#819d2d}
+.plan-dots i:first-child{background:#18200c}
+.subheading{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:21px 3px 12px;
+}
+.subheading h3{font-size:16px;margin:0}
+.text-button{
+  border:0;background:none;color:#819e20;
+  font-size:11px;font-weight:750;
+}
+.activity-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.activity-row:last-child{border:0}
+.activity-icon{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;background:#f1f4e9;font-size:18px;
+}
+.activity-info{flex:1}
+.activity-info strong{font-size:12px;display:block}
+.activity-info small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.activity-value{font-size:13px;font-weight:800}
+
+/* 饮食 */
+.calorie-card{padding:22px}
+.calorie-layout{display:flex;align-items:center;gap:20px}
+.calorie-ring{
+  --progress:0deg;
+  width:154px;height:154px;border-radius:50%;
+  flex-shrink:0;
+  background:conic-gradient(var(--lime) var(--progress),#eff0e9 var(--progress));
+  display:grid;place-items:center;
+  transition:background .55s cubic-bezier(.2,.7,.2,1);
+  position:relative;
+}
+.calorie-ring:before{
+  content:"";position:absolute;
+  width:125px;height:125px;background:white;border-radius:50%;
+}
+.calorie-content{position:relative;text-align:center}
+.calorie-content strong{font-size:27px;letter-spacing:-1px;display:block}
+.calorie-content small{font-size:10px;color:var(--muted)}
+.calorie-details{flex:1;min-width:0}
+.calorie-detail{margin:12px 0}
+.calorie-detail span{display:block;font-size:10px;color:var(--muted)}
+.calorie-detail strong{font-size:16px;display:block;margin-top:4px}
+.calorie-detail strong em{font-style:normal;font-size:10px;color:var(--muted);font-weight:500}
+.nutrient-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.nutrient{
+  padding:13px 10px;border-radius:17px;background:#f6f6f1;
+}
+.nutrient strong{font-size:17px;display:block;margin:7px 0 4px}
+.nutrient span{font-size:9px;color:var(--muted)}
+.nutrient-line{height:4px;background:#e5e7de;border-radius:5px;overflow:hidden}
+.nutrient-line i{display:block;height:100%;border-radius:5px;background:var(--lime)}
+.meal-card{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.meal-card:last-child{border:0}
+.meal-emoji{
+  width:48px;height:48px;border-radius:16px;
+  display:grid;place-items:center;background:#f5f2e9;font-size:24px;
+}
+.meal-copy{flex:1}
+.meal-copy strong{font-size:12px;display:block}
+.meal-copy small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.meal-cal{font-size:13px;font-weight:800}
+.add-button{
+  width:100%;border:0;border-radius:16px;
+  background:var(--lime);padding:15px;
+  font-size:12px;font-weight:850;margin-top:13px;
+}
+.food-picker{
+  display:none;position:fixed;inset:0;
+  background:rgba(20,22,18,.48);
+  z-index:20;align-items:end;justify-content:center;
+  padding:12px;
+}
+.food-picker.open{display:flex}
+.sheet{
+  width:100%;max-width:406px;background:#fff;
+  border-radius:27px;padding:22px;
+  animation:sheetIn .25s ease;
+}
+@keyframes sheetIn{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet-head h3{font-size:18px;margin:0}
+.close-button{
+  border:0;background:#f1f2ed;border-radius:50%;
+  width:32px;height:32px;font-size:18px;
+}
+.food-option{
+  width:100%;display:flex;align-items:center;gap:12px;
+  border:1px solid var(--line);background:white;
+  border-radius:17px;padding:12px;margin-top:10px;text-align:left;
+}
+.food-option .meal-emoji{width:43px;height:43px}
+.food-option div:nth-child(2){flex:1}
+.food-option strong{font-size:12px}
+.food-option small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.food-option b{font-size:12px}
+
+/* 训练 */
+.feature-training{
+  height:195px;background:#171a17;color:white;
+  border-radius:27px;padding:20px;
+  position:relative;overflow:hidden;
+}
+.feature-training:after{
+  content:"";position:absolute;width:185px;height:185px;
+  border-radius:50%;background:var(--lime);
+  right:-48px;top:25px;opacity:.95;
+}
+.feature-training:before{
+  content:"🏃";position:absolute;right:12px;top:46px;
+  z-index:1;font-size:100px;transform:rotate(-10deg);
+}
+.feature-training h3{font-size:24px;margin:16px 0 6px;position:relative;z-index:2}
+.feature-training p{font-size:10px;color:#bdc3b7;position:relative;z-index:2}
+.feature-training button{
+  position:relative;z-index:2;border:0;
+  background:var(--lime);border-radius:20px;
+  padding:9px 15px;font-size:10px;font-weight:800;margin-top:12px;
+}
+.course-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.course{
+  background:white;border-radius:22px;padding:11px;
+  box-shadow:var(--shadow);
+}
+.course-art{
+  height:115px;border-radius:15px;
+  display:grid;place-items:center;font-size:54px;
+  background:#edf1e4;
+}
+.course:nth-child(2) .course-art{background:#f8e7d7}
+.course:nth-child(3) .course-art{background:#e4edf1}
+.course:nth-child(4) .course-art{background:#eeebf5}
+.course h4{font-size:12px;margin:12px 3px 5px}
+.course p{font-size:9px;color:var(--muted);margin:0 3px}
+.course-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:12px 3px 3px;
+}
+.course-bottom span{font-size:9px;color:var(--muted)}
+.course-bottom button{
+  border:0;background:var(--lime);border-radius:50%;
+  width:27px;height:27px;font-size:14px;
+}
+.training-progress{
+  display:flex;align-items:center;gap:14px;
+}
+.training-progress strong{font-size:25px}
+.training-progress span{font-size:10px;color:var(--muted)}
+
+/* 我的 */
+.profile-hero{
+  background:#171a17;color:white;
+  border-radius:26px;padding:21px;
+  display:flex;align-items:center;gap:14px;margin-bottom:14px;
+}
+.profile-avatar{
+  width:58px;height:58px;border-radius:20px;
+  display:grid;place-items:center;background:var(--lime);font-size:29px;
+}
+.profile-hero h3{margin:0 0 5px;font-size:17px}
+.profile-hero p{margin:0;font-size:10px;color:#aeb5a9}
+.goal-box{
+  background:var(--lime);border-radius:23px;padding:18px;
+  margin-bottom:14px;
+}
+.goal-box h3{font-size:15px;margin:10px 0 5px}
+.goal-box p{font-size:10px;color:#50621e;margin:0}
+.setting-row{
+  display:flex;align-items:center;gap:12px;
+  padding:15px 0;border-bottom:1px solid var(--line);
+}
+.setting-row:last-child{border:0}
+.setting-icon{
+  width:37px;height:37px;border-radius:13px;
+  background:#f2f3ec;display:grid;place-items:center;font-size:16px;
+}
+.setting-row div:nth-child(2){flex:1}
+.setting-row strong{font-size:12px;display:block}
+.setting-row small{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.setting-row b{font-size:16px;color:#a5aaa0}
+.setting-row button{
+  border:0;background:none;font-size:16px;color:#a5aaa0;
+}
+
+/* 导航 */
+.bottom-nav{
+  position:fixed;z-index:10;
+  bottom:max(17px,env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  width:min(390px,calc(100% - 38px));
+  padding:7px;
+  border-radius:25px;background:#171a17;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+.nav-item{
+  border:0;background:transparent;color:#92988e;
+  border-radius:19px;padding:10px 4px;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:4px;
+  transition:background .2s,color .2s;
+}
+.nav-item .nav-icon{font-size:19px;line-height:1}
+.nav-item span:last-child{font-size:9px;font-weight:650}
+.nav-item.active{background:var(--lime);color:#171a17}
+.toast{
+  position:fixed;z-index:30;bottom:105px;left:50%;
+  transform:translate(-50%,10px);
+  background:#171a17;color:white;
+  border-radius:25px;padding:11px 17px;
+  font-size:11px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:.2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{
+  text-align:center;padding:25px 10px;color:var(--muted);
+  font-size:11px;
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">M<span>O</span>VE.</div>
+  <div class="header-right">
+    <span class="date" id="todayDate"></span>
+    <div class="avatar">👤</div>
+  </div>
+</header>
+
+<!-- 首页 -->
+<main class="page active" id="home">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">YOUR DAILY ACTIVITY</div>
+      <h2>今天，动起来。</h2>
+      <p>每一步，都离目标更近一点。</p>
+    </div>
+  </div>
+
+  <section class="dark-card">
+    <div class="dark-top">
+      <span class="eyebrow">DAILY STEPS · 步数</span>
+      <button class="period-badge" id="periodBtn" aria-label="切换周月统计">本周 ↻</button>
+    </div>
+    <div class="step-number" id="stepNumber">8,426</div>
+    <div class="step-unit">STEPS / 步</div>
+    <div class="progress-track"><div class="progress-fill" id="stepProgress"></div></div>
+    <div class="step-bottom">
+      <span id="stepTarget">目标 10,000 步</span>
+      <span id="stepPercent">84% 完成</span>
+    </div>
+
+    <div class="chart-area" id="stepChart">
+      <div class="bar-item"><div class="bar" style="--h:55%"></div><span class="bar-day">一</span></div>
+      <div class="bar-item"><div class="bar" style="--h:75%"></div><span class="bar-day">二</span></div>
+      <div class="bar-item"><div class="bar" style="--h:48%"></div><span class="bar-day">三</span></div>
+      <div class="bar-item"><div class="bar current" style="--h:84%"></div><span class="bar-day">四</span></div>
+      <div class="bar-item"><div class="bar" style="--h:62%"></div><span class="bar-day">五</span></div>
+      <div class="bar-item"><div class="bar" style="--h:38%"></div><span class="bar-day">六</span></div>
+      <div class="bar-item"><div class="bar" style="--h:70%"></div><span class="bar-day">日</span></div>
+      <div class="ring-chart" id="monthRing">
+        <div class="ring-inner"><strong>82%</strong><small>月目标完成</small></div>
+      </div>
+    </div>
+    <div class="chart-caption" id="chartCaption">本周每日步数 · 今日数据实时更新</div>
+  </section>
+
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <div class="symbol">🔥</div>
+      <strong>386</strong>
+      <span>活动消耗 kcal</span>
+    </div>
+    <div class="mini-stat">
+      <div class="symbol">⏱</div>
+      <strong>42<span style="font-size:10px"> min</span></strong>
+      <span>运动时长</span>
+    </div>
+    <div class="mini-stat">
+      <div class="symbol">💧</div>
+      <strong>1.5<span style="font-size:10px"> L</span></strong>
+      <span>饮水量</span>
+    </div>
+  </div>
+
+  <section class="plan-card">
+    <div class="plan-top">
+      <span class="eyebrow" style="color:#53671b">YOUR PLAN · 今日计划</span>
+      <button class="plan-action" onclick="switchPage('training')">↗</button>
+    </div>
+    <h3 id="planTitle">完成一次全身训练</h3>
+    <p id="planDesc">今天安排 30 分钟力量训练，保持稳定节奏。</p>
+    <div class="plan-footer">
+      <span id="planFooter">今日计划 · 1 / 3 已完成</span>
+      <div class="plan-dots"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <div class="subheading">
+    <h3>今日活动</h3>
+    <button class="text-button" onclick="switchPage('training')">查看训练 →</button>
+  </div>
+  <section class="card">
+    <div class="activity-row">
+      <div class="activity-icon">🚶</div>
+      <div class="activity-info"><strong>日常步行</strong><small>全天累计 · 持续进行</small></div>
+      <div class="activity-value">8,426 步</div>
+    </div>
+    <div class="activity-row">
+      <div class="activity-icon">🏋️</div>
+      <div class="activity-info"><strong>力量训练</strong><small>建议训练 · 30 分钟</small></div>
+      <div class="activity-value">待完成</div>
+    </div>
+  </section>
+</main>
+
+<!-- 饮食 -->
+<main class="page" id="diet">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">NUTRITION TRACKER</div>
+      <h2>吃得好，状态好。</h2>
+      <p>记录饮食，了解每天的能量摄入。</p>
+    </div>
+  </div>
+
+  <section class="card calorie-card">
+    <div class="eyebrow">DAILY CALORIES · 今日热量</div>
+    <div class="calorie-layout" style="margin-top:18px">
+      <div class="calorie-ring" id="calorieRing" role="img" aria-label="今日热量摄入进度">
+        <div class="calorie-content">
+          <strong id="calorieNumber">1,250</strong>
+          <small>已摄入 kcal</small>
+        </div>
+      </div>
+      <div class="calorie-details">
+        <div class="calorie-detail">
+          <span>今日目标</span>
+          <strong id="calorieGoal">2,000 <em>kcal</em></strong>
+        </div>
+        <div class="calorie-detail">
+          <span>剩余热量</span>
+          <strong id="calorieRemain">750 <em>kcal</em></strong>
+        </div>
+        <div class="calorie-detail">
+          <span>完成进度</span>
+          <strong id="caloriePercent">62.5%</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="subheading"><h3>营养摄入</h3><span class="eyebrow">DAILY NUTRIENTS</span></div>
+  <section class="card">
+    <div class="nutrient-grid">
+      <div class="nutrient">
+        <span>蛋白质</span><strong id="proteinValue">68g</strong>
+        <div class="nutrient-line"><i id="proteinBar" style="width:55%"></i></div>
+      </div>
+      <div class="nutrient">
+        <span>碳水</span><strong id="carbValue">132g</strong>
+        <div class="nutrient-line"><i id="carbBar" style="width:60%;background:#ffad63"></i></div>
+      </div>
+      <div class="nutrient">
+        <span>脂肪</span><strong id="fatValue">42g</strong>
+        <div class="nutrient-line"><i id="fatBar" style="width:48%;background:#8fc9ef"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="subheading">
+    <h3>今日饮食记录</h3>
+    <span class="eyebrow" id="mealCount">2 MEALS</span>
+  </div>
+  <section class="card" id="mealList"></section>
+  <button class="add-button" onclick="openFoodPicker()">＋ 添加一餐</button>
+  <p style="font-size:10px;color:var(--muted);text-align:center;margin-top:13px">
+    食物热量为演示估算值，实际摄入请以食物重量和营养标签为准。
+  </p>
+</main>
+
+<!-- 训练 -->
+<main class="page" id="training">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">WORKOUT PROGRAM</div>
+      <h2>训练，让自己更强。</h2>
+      <p>找到适合自己的节奏。</p>
+    </div>
+  </div>
+  <section class="feature-training">
+    <div class="eyebrow" style="color:#b6c1a9">TODAY'S FEATURED</div>
+    <h3>全身力量训练</h3>
+    <p>循序渐进 · 激活全身肌群</p>
+    <button onclick="startWorkout('全身力量训练')">开始训练 ↗</button>
+  </section>
+
+  <div class="subheading">
+    <h3>推荐课程</h3>
+    <span class="eyebrow">4 PROGRAMS</span>
+  </div>
+  <div class="course-grid">
+    <div class="course">
+      <div class="course-art">🏋️</div>
+      <h4>力量塑形</h4>
+      <p>全身力量 · 中等难度</p>
+      <div class="course-bottom"><span>30 分钟 · 180 kcal</span><button onclick="startWorkout('力量塑形')">↗</button></div>
+    </div>
+    <div class="course">
+      <div class="course-art">🏃</div>
+      <h4>燃脂有氧</h4>
+      <p>心肺训练 · 入门</p>
+      <div class="course-bottom"><span>25 分钟 · 160 kcal</span><button onclick="startWorkout('燃脂有氧')">↗</button></div>
+    </div>
+    <div class="course">
+      <div class="course-art">🧘</div>
+      <h4>瑜伽舒展</h4>
+      <p>柔韧恢复 · 入门</p>
+      <div class="course-bottom"><span>20 分钟 · 80 kcal</span><button onclick="startWorkout('瑜伽舒展')">↗</button></div>
+    </div>
+    <div class="course">
+      <div class="course-art">🚴</div>
+      <h4>耐力骑行</h4>
+      <p>耐力提升 · 进阶</p>
+      <div class="course-bottom"><span>40 分钟 · 260 kcal</span><button onclick="startWorkout('耐力骑行')">↗</button></div>
+    </div>
+  </div>
+
+  <div class="subheading"><h3>本周训练</h3></div>
+  <section class="card">
+    <div class="training-progress">
+      <div style="flex:1">
+        <strong id="trainingDone">2 / 4</strong>
+        <span style="display:block;margin-top:5px">已完成训练课程</span>
+      </div>
+      <div style="font-size:34px">🎯</div>
+    </div>
+    <div class="progress-track" style="background:#edf0e6;margin-bottom:0">
+      <div class="progress-fill" style="width:50%"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 我的 -->
+<main class="page" id="mine">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">PERSONAL SPACE</div>
+      <h2>我的健康。</h2>
+      <p>管理个人资料和健康目标。</p>
+    </div>
+  </div>
+  <section class="profile-hero">
+    <div class="profile-avatar">👤</div>
+    <div style="flex:1">
+      <h3>Alex Chen</h3>
+      <p>坚持每一天，遇见更好的自己。</p>
+    </div>
+    <span style="color:var(--lime)">✦</span>
+  </section>
+  <section class="goal-box">
+    <div class="eyebrow" style="color:#52671b">MY HEALTH GOAL</div>
+    <h3>健康生活 · 稳步进阶</h3>
+    <p>每日步数 10,000 步 · 每周训练 4 次</p>
+    <div class="plan-footer">
+      <span>本周目标进度</span>
+      <strong>50%</strong>
+    </div>
+    <div class="progress-track" style="background:#a6cb38">
+      <div class="progress-fill" style="width:50%;background:#18200c"></div>
+    </div>
+  </section>
+
+  <div class="subheading"><h3>身体数据</h3></div>
+  <section class="card">
+    <div class="activity-row">
+      <div class="activity-icon">⚖️</div>
+      <div class="activity-info"><strong>当前体重</strong><small>最近一次记录</small></div>
+      <div class="activity-value">68.5 kg</div>
+    </div>
+    <div class="activity-row">
+      <div class="activity-icon">📏</div>
+      <div class="activity-info"><strong>身高</strong><small>个人身体资料</small></div>
+      <div class="activity-value">175 cm</div>
+    </div>
+  </section>
+
+  <div class="subheading"><h3>设置与管理</h3></div>
+  <section class="card">
+    <div class="setting-row">
+      <div class="setting-icon">🎯</div>
+      <div><strong>健康目标</strong><small>管理每日活动与饮食目标</small></div>
+      <b>›</b>
+    </div>
+    <div class="setting-row">
+      <div class="setting-icon">🔔</div>
+      <div><strong>提醒设置</strong><small>饮水、运动与饮食提醒</small></div>
+      <button onclick="showToast('提醒设置演示中')">›</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-icon">♿</div>
+      <div><strong>大字模式</strong><small>提升文字阅读舒适度</small></div>
+      <button id="largeTextBtn" onclick="toggleLargeText()">开启</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-icon">🔒</div>
+      <div><strong>隐私与数据</strong><small>管理个人健康数据</small></div>
+      <b>›</b>
+    </div>
+    <div class="setting-row">
+      <div class="setting-icon">ℹ️</div>
+      <div><strong>关于 MOVE</strong><small>版本 1.0.0 · 健康生活助手</small></div>
+      <b>›</b>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="主导航">
+  <button class="nav-item active" data-page="home" onclick="switchPage('home')">
+    <span class="nav-icon">⌂</span><span>首页</span>
+  </button>
+  <button class="nav-item" data-page="diet" onclick="switchPage('diet')">
+    <span class="nav-icon">◉</span><span>饮食</span>
+  </button>
+  <button class="nav-item" data-page="training" onclick="switchPage('training')">
+    <span class="nav-icon">↗</span><span>训练</span>
+  </button>
+  <button class="nav-item" data-page="mine" onclick="switchPage('mine')">
+    <span class="nav-icon">♙</span><span>我的</span>
+  </button>
+</nav>
+</div>
+
+<!-- 食物选择弹窗 -->
+<div class="food-picker" id="foodPicker" role="dialog" aria-modal="true" aria-label="添加饮食记录" onclick="if(event.target===this)closeFoodPicker()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>添加一餐</h3>
+      <button class="close-button" onclick="closeFoodPicker()" aria-label="关闭">×</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted)">选择食物，自动更新今日热量与营养数据。</p>
+    <button class="food-option" onclick="addMeal('鸡胸肉沙拉','🥗',320,35,18,9)">
+      <div class="meal-emoji">🥗</div>
+      <div><strong>鸡胸肉沙拉</strong><small>蛋白质丰富 · 一份</small></div>
+      <b>320 kcal</b>
+    </button>
+    <button class="food-option" onclick="addMeal('燕麦牛奶','🥛',260,12,38,7)">
+      <div class="meal-emoji">🥛</div>
+      <div><strong>燕麦牛奶</strong><small>碳水补充 · 一份</small></div>
+      <b>260 kcal</b>
+    </button>
+    <button class="food-option" onclick="addMeal('香蕉','🍌',105,1,27,0)">
+      <div class="meal-emoji">🍌</div>
+      <div><strong>香蕉</strong><small>水果 · 一根</small></div>
+      <b>105 kcal</b>
+    </button>
+    <button class="food-option" onclick="addMeal('鸡蛋三明治','🥪',380,20,34,17)">
+      <div class="meal-emoji">🥪</div>
+      <div><strong>鸡蛋三明治</strong><small>均衡早餐 · 一份</small></div>
+      <b>380 kcal</b>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 基础数据 */
+const state={
+  period:'week',
+  steps:8426,
+  goal:10000,
+  calories:1250,
+  calorieGoal:2000,
+  protein:68,
+  carbs:132,
+  fat:42,
+  training:2,
+  meals:[
+    {name:'早餐 · 燕麦牛奶',emoji:'🥛',cal:350,time:'08:30'},
+    {name:'午餐 · 鸡肉饭',emoji:'🍱',cal:900,time:'12:20'}
+  ]
+};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+function switchPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn=>{
+    const active=btn.dataset.page===name;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-current',active?'page':'false');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function animateNumber(element,target,duration=420){
+  const start=Number(element.dataset.value||0);
+  const end=Number(target);
+  const t0=performance.now();
+  function frame(now){
+    const p=Math.min(1,(now-t0)/duration);
+    const eased=1-Math.pow(1-p,3);
+    const value=Math.round(start+(end-start)*eased);
+    element.textContent=fmt(value);
+    if(p<1)requestAnimationFrame(frame);
+    else element.dataset.value=end;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* 首页周/月联动 */
+function togglePeriod(){
+  const btn=$('periodBtn');
+  btn.classList.add('flip');
+  const next=state.period==='week'?'month':'week';
+  setTimeout(()=>{
+    state.period=next;
+    if(next==='month'){
+      btn.textContent='本月 ↻';
+      $('stepChart').classList.add('month-mode');
+      $('chartCaption').textContent='本月活动概览 · 月度目标完成 82%';
+      $('stepTarget').textContent='本月目标 300,000 步';
+      $('stepPercent').textContent='82% 完成';
+      animateNumber($('stepNumber'),246800);
+      $('stepProgress').style.width='82%';
+      $('planTitle').textContent='本月保持运动节奏';
+      $('planDesc').textContent='逐步积累运动量，保持规律的活动习惯。';
+      $('planFooter').textContent='本月计划 · 12 / 20 已完成';
+    }else{
+      btn.textContent='本周 ↻';
+      $('stepChart').classList.remove('month-mode');
+      $('chartCaption').textContent='本周每日步数 · 今日数据实时更新';
+      $('stepTarget').textContent='目标 10,000 步';
+      $('stepPercent').textContent='84% 完成';
+      animateNumber($('stepNumber'),state.steps);
+      $('stepProgress').style.width='84%';
+      $('planTitle').textContent='完成一次全身训练';
+      $('planDesc').textContent='今天安排 30 分钟力量训练，保持稳定节奏。';
+      $('planFooter').textContent='今日计划 · 1 / 3 已完成';
+    }
+    btn.classList.remove('flip');
+  },150);
+}
+$('periodBtn').addEventListener('click',togglePeriod);
+
+/* 饮食数据联动 */
+function renderDiet(){
+  const percent=state.calories/state.calorieGoal;
+  const degrees=Math.min(percent,1)*360;
+  $('calorieRing').style.setProperty('--progress',degrees+'deg');
+  $('calorieRing').setAttribute('aria-label',
+    `已摄入 ${state.calories} 千卡，目标 ${state.calorieGoal} 千卡`);
+  animateNumber($('calorieNumber'),state.calories,450);
+  $('calorieGoal').innerHTML=fmt(state.calorieGoal)+' <em>kcal</em>';
+  $('calorieRemain').innerHTML=fmt(Math.max(0,state.calorieGoal-state.calories))+' <em>kcal</em>';
+  $('caloriePercent').textContent=(percent*100).toFixed(1)+'%';
+  $('proteinValue').textContent=state.protein+'g';
+  $('carbValue').textContent=state.carbs+'g';
+  $('fatValue').textContent=state.fat+'g';
+  $('proteinBar').style.width=Math.min(100,state.protein/125*100)+'%';
+  $('carbBar').style.width=Math.min(100,state.carbs/220*100)+'%';
+  $('fatBar').style.width=Math.min(100,state.fat/65*100)+'%';
+
+  $('mealCount').textContent=state.meals.length+' MEALS';
+  $('mealList').innerHTML=state.meals.map(meal=>`
+    <div class="meal-card">
+      <div class="meal-emoji">${meal.emoji}</div>
+      <div class="meal-copy">
+        <strong>${escapeHTML(meal.name)}</strong>
+        <small>${meal.time}</small>
+      </div>
+      <div class="meal-cal">${meal.cal} kcal</div>
+    </div>
+  `).join('');
+}
+
+function escapeHTML(str){
+  return String(str).replace(/[&<>"']/g,s=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[s]));
+}
+function openFoodPicker(){
+  $('foodPicker').classList.add('open');
+}
+function closeFoodPicker(){
+  $('foodPicker').classList.remove('open');
+}
+function addMeal(name,emoji,cal,protein,carbs,fat){
+  const now=new Date();
+  const time=now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  state.meals.push({name,emoji,cal,time});
+  state.calories+=cal;
+  state.protein+=protein;
+  state.carbs+=carbs;
+  state.fat+=fat;
+  renderDiet();
+  closeFoodPicker();
+  showToast(`已记录 ${name} · +${cal} kcal`);
+}
+
+/* 训练 */
+function startWorkout(name){
+  state.training++;
+  $('trainingDone').textContent=Math.min(state.training,4)+' / 4';
+  showToast('已开始：'+name);
+}
+
+/* 大字模式 */
+let largeText=false;
+function toggleLargeText(){
+  largeText=!largeText;
+  document.body.style.fontSize=largeText?'110%':'';
+  document.querySelectorAll('.section-head h2').forEach(el=>{
+    el.style.fontSize=largeText?'27px':'';
+  });
+  $('largeTextBtn').textContent=largeText?'关闭':'开启';
+  showToast(largeText?'已开启大字模式':'已关闭大字模式');
+}
+
+/* Toast */
+let toastTimer;
+function showToast(message){
+  const toast=$('toast');
+  toast.textContent=message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);
+}
+
+/* 日期初始化 */
+const today=new Date();
+$('todayDate').textContent=today.toLocaleDateString('zh-CN',{
+  month:'long',day:'numeric',weekday:'short'
+});
+$('stepProgress').style.width='84%';
+$('stepNumber').dataset.value=state.steps;
+$('calorieNumber').dataset.value=state.calories;
+renderDiet();
+
+/* 弹窗键盘操作 */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeFoodPicker();
+});
+</script>
+</body>
+</html>
