@@ -2061,6 +2061,91 @@ body.large-text .td-home .td-ring-in b{font-size:42px}
 body.large-text .td-day{min-height:60px}
 @media (max-width:370px){.td-home .td-e-main{gap:14px}.td-home .td-ring{width:122px;height:122px}.td-home .td-ring-in{width:100px;height:100px}.td-home .td-ring-in b{font-size:31px}}
 
+
+/* ===== 自律茄子首页照抄 2026-12-20（Gemini规格数值）===== */
+.zq-home{--zq-navy:#1E2432;--zq-sub:#8a8a8e;background:#FFF5F6;border:0;border-radius:0;box-shadow:none;
+ margin:-12px -18px 0;padding:8px 16px 96px;color:#1c1c1e}
+html:not([data-theme="light"]) .zq-home{--zq-sub:#93a5b5;background:#0e161f;color:#eef3f6}
+.zq-title{height:44px;display:flex;align-items:center;justify-content:space-between}
+.zq-title h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0;color:inherit}
+.zq-ava{width:36px;height:36px;border-radius:50%;border:0;background:var(--zq-navy);color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center}
+html:not([data-theme="light"]) .zq-ava{background:#3ed9a0;color:#062b1f}
+.zq-sub{font-size:12px;color:var(--zq-sub);margin:-4px 0 10px}
+.zq-home .td-date-top{min-height:36px}
+.zq-home .td-navbtn{width:36px;height:36px;background:#fff;border:0;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+html:not([data-theme="light"]) .zq-home .td-navbtn{background:#17222d}
+.zq-home .td-strip{display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.zq-home .td-day{flex:0 0 48px;width:48px;height:64px;min-height:64px;border-radius:16px;background:#fff;border:0;
+ box-shadow:0 4px 16px rgba(0,0,0,.04);padding:0;gap:2px}
+html:not([data-theme="light"]) .zq-home .td-day{background:#17222d;box-shadow:none}
+.zq-home .td-day span{font-size:11px;color:var(--zq-sub);font-weight:500}
+.zq-home .td-day b{font-size:16px;font-weight:700;color:inherit}
+.zq-home .td-day.today span{color:#FF9500;font-size:10px;font-weight:700}
+.zq-home .td-day.today b{color:inherit}
+.zq-home .td-day.on{background:var(--zq-navy)}
+.zq-home .td-day.on span,.zq-home .td-day.on b{color:#fff}
+html:not([data-theme="light"]) .zq-home .td-day.on{background:#3ed9a0}
+html:not([data-theme="light"]) .zq-home .td-day.on span,html:not([data-theme="light"]) .zq-home .td-day.on b{color:#062b1f}
+.zq-home .td-sync{padding:8px 2px 0}
+.zq-energy{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);padding:20px;margin-top:12px}
+html:not([data-theme="light"]) .zq-energy{background:#17222d;box-shadow:none}
+.zq-e-main{display:flex;align-items:center;gap:20px}
+.zq-ring{--p:0;width:110px;height:110px;flex:none;border-radius:50%;display:grid;place-items:center;
+ background:conic-gradient(var(--zq-navy) calc(var(--p)*1%),#F2F2F7 0)}
+html:not([data-theme="light"]) .zq-ring{background:conic-gradient(#3ed9a0 calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.zq-ring.over{background:conic-gradient(#FF3B30 calc(var(--p)*1%),#F2F2F7 0)}
+.zq-ring-in{width:90px;height:90px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html:not([data-theme="light"]) .zq-ring-in{background:#17222d}
+.zq-ring-in span{font-size:12px;color:var(--zq-sub)}
+.zq-ring-in b{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.zq-e-side{flex:1;display:flex;flex-direction:column;gap:12px}
+.zq-e-row{display:flex;flex-direction:column}
+.zq-e-row b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.zq-e-row span{font-size:12px;color:var(--zq-sub)}
+.zq-macros{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;border-top:1px solid #F0F0F0;margin-top:16px;padding-top:16px}
+html:not([data-theme="light"]) .zq-macros{border-top-color:rgba(255,255,255,.09)}
+.zq-macro{background:none;border:0;padding:0;text-align:left;color:inherit;min-width:0;cursor:pointer}
+.zq-m-nm{display:block;font-size:12px;color:var(--zq-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zq-m-vl{display:block;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0 6px;white-space:nowrap}
+.zq-m-vl em{font-style:normal;font-weight:500;color:var(--zq-sub);font-size:11px}
+.zq-m-bar{display:block;height:4px;border-radius:2px;background:#F2F2F7;overflow:hidden}
+html:not([data-theme="light"]) .zq-m-bar{background:rgba(255,255,255,.12)}
+.zq-m-bar i{display:block;height:100%;border-radius:2px}
+.zq-tail{font-size:12px;color:var(--zq-sub);line-height:1.5;margin-top:14px}
+.zq-meals{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.zq-meal{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);padding:16px}
+html:not([data-theme="light"]) .zq-meal{background:#17222d;box-shadow:none}
+.zq-meal-h{display:flex;align-items:center;gap:8px;min-height:28px}
+.zq-meal-ic{width:20px;height:20px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800}
+.zq-meal-h h3{font-size:16px;font-weight:800;margin:0}
+.zq-meal-h .sum{font-size:13px;color:var(--zq-sub);font-variant-numeric:tabular-nums;flex:1}
+.zq-rec{position:relative;flex:none;height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--zq-navy);
+ background:transparent;color:var(--zq-navy);font-size:12px;font-weight:600}
+html:not([data-theme="light"]) .zq-rec{border-color:#3ed9a0;color:#3ed9a0}
+.zq-rec::after{content:"";position:absolute;inset:-8px -4px}
+.zq-empty{margin-top:10px}
+.zq-ghost{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #F0F0F0;background:transparent;color:var(--zq-sub);font-size:12.5px;font-weight:600}
+html:not([data-theme="light"]) .zq-ghost{border-color:rgba(255,255,255,.12)}
+.zq-food{display:flex;align-items:center;gap:10px;padding:10px 0 0;margin-top:10px;border-top:1px solid #F7F7F7}
+html:not([data-theme="light"]) .zq-food{border-top-color:rgba(255,255,255,.07)}
+.zq-thumb{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;background:#FFF0F1;color:#c94f5e;font-size:15px;font-weight:800}
+html:not([data-theme="light"]) .zq-thumb{background:rgba(255,255,255,.08);color:#ffb0b8}
+.zq-food .tx{flex:1;min-width:0}
+.zq-food .tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zq-food .tx span{display:block;font-size:12px;color:var(--zq-sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zq-food .kc{flex:none;font-size:13px;color:var(--zq-sub);font-variant-numeric:tabular-nums}
+.zq-home .td-iconbtn{width:36px;height:36px;border:0;background:transparent}
+.zq-home .td-rows,.zq-home .zq-totalcard{background:#fff;border:0;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);margin-top:12px}
+html:not([data-theme="light"]) .zq-home .td-rows{background:#17222d;box-shadow:none}
+.zq-home .td-sec{margin:20px 2px 8px}
+.zq-home .td-fab{width:56px;height:56px;right:max(16px,calc(50% - 244px));bottom:calc(92px + env(safe-area-inset-bottom));
+ background:var(--zq-navy);color:#fff;font-size:24px;box-shadow:0 6px 20px rgba(30,36,50,.3)}
+html:not([data-theme="light"]) .zq-home .td-fab{background:#3ed9a0;color:#062b1f}
+body.large-text .zq-title h1{font-size:28px}
+body.large-text .zq-ring{width:128px;height:128px}
+body.large-text .zq-ring-in{width:106px;height:106px}
+body.large-text .zq-home .td-day{flex-basis:56px;width:56px;height:72px;min-height:72px}
+
 </style>
 <script>
 (function(){
@@ -2115,7 +2200,7 @@ function cloudGenBump(){
 function K(){return cloudUser?(KEY+'_u_'+cloudUser.id):KEY;}
 var CURRENT_VERSION=8;
 /* App 名称与展示版本：每次功能改动把 APP_VERSION 的末位 +1（1.0.0 → 1.0.1 …）；数据格式版本 CURRENT_VERSION 只在数据结构变化时升 */
-var APP_NAME='健身手账',APP_VERSION='1.0.51';
+var APP_NAME='健身手账',APP_VERSION='1.0.52';
 /* 管理员邮箱：只有这些账号能看到「设置」和「连接配置」 */
 /* 管理员身份由服务端判定（app_users.role + status），前端只缓存结果。
    以前是按邮箱硬编码，但 HTML 在公开桶里，前端说了算等于没有规则。
@@ -5945,35 +6030,32 @@ function renderHome(){
   var remainLab=kcalSt==='ok'?'已达标':(overMax>0?'已超出':(gi.key==='lose'?'还能吃':'还要吃'));
   var remainVal=kcalSt==='ok'?'✓':n0(overMax>0?overMax:remain);
   var proLeft=Math.max(0,Math.round((TO.protein-s.protein)*10)/10);
-  var h='<div class="td-home">'+homeDateBarHTML();
-  h+='<div class="td-head"><div class="td-ava">'+esc(avatarLetter())+'</div>'+
-    '<div class="td-who"><div class="td-greet">'+greetingWord()+'，'+esc(displayName())+'</div>'+
-    '<div class="td-sub">'+labelFull(dcur)+' · '+esc(gi.name)+' · 目标 '+TO.kcalMin+'–'+TO.kcalMax+' 千卡</div></div>'+
-    '<button class="td-switch" data-act="home-member">切换成员</button></div>';
+  var h='<div class="td-home zq-home">';
+  h+='<div class="zq-title"><h1>卡路里</h1>'+
+    '<button class="zq-ava" data-act="home-member" aria-label="切换成员">'+esc(avatarLetter())+'</button></div>'+
+    '<div class="zq-sub">'+esc(displayName())+' · '+esc(gi.name)+' · 目标 '+TO.kcalMin+'–'+TO.kcalMax+' 千卡</div>';
+  h+=homeDateBarHTML();
   h+=tdSyncHTML();
-  /* 结论只留一个大数字（剩余热量环），蛋白/消耗降为次级行 */
-  /* 能量核心 */
-  h+='<section class="td-energy"><div class="td-e-top"><span>'+dayWord+'能量</span>'+statusPill(kcalSt,kcalTxt)+'</div>'+
-    '<div class="td-e-main"><div class="td-ring'+(pctRaw>100?' over':'')+'" style="--p:'+ringP+'"><div class="td-ring-in"><div><span class="td-ring-lab">'+remainLab+'</span><b>'+remainVal+'</b><span>'+(kcalSt==='ok'?'在目标区间':'千卡')+'</span></div></div></div>'+
-    '<div class="td-e-side">'+
-    '<div class="td-e-row"><span>已摄入</span><b>'+n0(s.kcal)+' 千卡</b></div>'+
-    '<div class="td-e-row"><span>目标区间</span><b>'+n0(TO.kcalMin)+'–'+n0(TO.kcalMax)+'</b></div>'+
-    '<div class="td-e-row"><span>'+(proLeft>0?'蛋白还差':'蛋白')+'</span><b>'+(proLeft>0?proLeft+' g':'已达标')+'</b></div>'+
-    '<div class="td-e-row"><span>运动消耗</span><b>'+n0(burned)+' 千卡</b></div>'+
-    '<div class="td-e-line '+kcalSt+'">'+gapLineHTML(s.kcal,TO)+'</div></div></div>'+
-    '<div class="td-bar"><i class="td-band" style="left:'+bandL.toFixed(1)+'%;right:'+bandR.toFixed(1)+'%"></i><i class="td-fill'+(kcalSt==='over'?' over':'')+'" style="width:'+fillW.toFixed(1)+'%"></i></div>'+
-    '<div class="td-e-foot"><span>0</span><span>目标区间 '+n0(TO.kcalMin)+'–'+n0(TO.kcalMax)+'</span><span>'+n0(Math.round(scale))+'</span></div>'+
-    '<div class="td-tail">'+esc(tailLine)+'</div></section>';
-  /* 三大营养素：语义色进度行 */
-  function macroSub(val,tgt,unit){
-    var d=Math.round((tgt-val)*10)/10;
-    return d>0?('还差 '+d+unit+' 到目标'):('已超 '+Math.abs(d)+unit);
+  /* 自律茄子照抄：热量白卡 左环110 右已摄入/已消耗 下三列宏量细条 */
+  function zqMacro(key,name,color,val,tgt){
+    var w=tgt>0?Math.max(0,Math.min(100,Math.round(val/tgt*100))):0;
+    return '<button class="zq-macro" data-act="mcard-open" data-k="'+key+'" aria-label="'+name+'详情">'+
+      '<span class="zq-m-nm">'+name+'</span>'+
+      '<span class="zq-m-vl">'+round1(val)+'<em>/'+tgt+'克</em></span>'+
+      '<span class="zq-m-bar"><i style="width:'+w+'%;background:'+color+'"></i></span></button>';
   }
-  h+='<div class="td-sec"><h2>营养素</h2><span>点一行看详情</span></div><div class="td-macros">'+
-    tdMacroHTML('蛋白质','蛋白质','#22a06b',s.protein,TO.protein,statusOf('protein',s.protein,dcur),macroSub(s.protein,TO.protein,'g'))+
-    tdMacroHTML('碳水','碳水','#e07b24',s.carb,TO.carb,statusOf('carb',s.carb,dcur),macroSub(s.carb,TO.carb,'g'))+
-    tdMacroHTML('脂肪','脂肪','#c99a12',s.fat,TO.fat,statusOf('fat',s.fat,dcur),macroSub(s.fat,TO.fat,'g'))+
-  '</div>';
+  h+='<section class="zq-energy"><div class="zq-e-main">'+
+    '<div class="zq-ring'+(pctRaw>100?' over':'')+'" style="--p:'+ringP+'"><div class="zq-ring-in"><span>'+remainLab+'</span><b>'+remainVal+'</b></div></div>'+
+    '<div class="zq-e-side">'+
+    '<div class="zq-e-row"><b>'+n0(s.kcal)+'</b><span>已摄入</span></div>'+
+    '<div class="zq-e-row"><b>'+n0(burned)+'</b><span>已消耗</span></div>'+
+    '</div></div>'+
+    '<div class="zq-macros">'+
+    zqMacro('蛋白质','蛋白质','#4CD964',s.protein,TO.protein)+
+    zqMacro('碳水','碳水化合物','#FF9500',s.carb,TO.carb)+
+    zqMacro('脂肪','脂肪','#FFCC00',s.fat,TO.fat)+
+    '</div>'+
+    '<div class="zq-tail">'+esc(tailLine)+'</div></section>';
   /* 身体与活动：紧凑行，不是同款卡片 */
   var wKg=lw?Number(lw.kg):null,wGoal=Number(p.weightGoal)||0;
   var tK=trainingKcal(dcur),aK=activityKcal(dcur);
@@ -5989,28 +6071,24 @@ function renderHome(){
       '<span class="vl">'+n0(burned)+'<em> 千卡</em></span><span class="chev">›</span></button>'+
   '</div>';
 
-  h+=coachCardHTML();
   /* 餐次分组：每餐独立区块，空状态给下一步 */
   var mealColors=['#E8B75D','#56B8F5','#3ed9a0','#C18AE8','#ee8a62','#8794a2'];
   var totalRows=0;MEALS.forEach(function(m){totalRows+=items(dcur,m.id).length;});
-  h+='<div class="td-sec"><h2>'+(isToday?'今天吃了什么':'这天吃了什么')+'</h2><span>'+totalRows+' 条记录</span></div>';
+  h+='<div class="zq-meals">';
   MEALS.forEach(function(m,mi){
     var arr=items(dcur,m.id);
     var mk=arr.reduce(function(a,it){return a+foodKcal(it);},0);
     var mp=arr.reduce(function(a,it){return a+foodP(it);},0);
     var prevArr=items(addDays(dcur,-1),m.id);
-    h+='<section class="td-meal"><div class="td-meal-h"><span class="dot" style="background:'+mealColors[mi%mealColors.length]+'"></span>'+
-      '<h3>'+esc(m.name)+'</h3><span class="sum">'+(arr.length?(n0(mk)+' 千卡 · '+round1(mp)+'g 蛋白'):'未记录')+'</span>'+
-      '<button class="td-add" data-act="home-add-meal" data-meal="'+m.id+'">＋ 添加</button></div>';
+    h+='<section class="zq-meal"><div class="zq-meal-h"><span class="zq-meal-ic" style="background:'+mealColors[mi%mealColors.length]+'22;color:'+mealColors[mi%mealColors.length]+'">'+esc(m.name.slice(0,1))+'</span>'+
+      '<h3>'+esc(m.name)+'</h3><span class="sum">'+n0(mk)+' 千卡</span>'+
+      '<button class="zq-rec" data-act="home-add-meal" data-meal="'+m.id+'">记录</button></div>';
     if(!arr.length){
-      h+='<div class="td-empty">'+(isToday?('还没记'+esc(m.name)+'。'):'这天没记'+esc(m.name)+'。')+
-        '<div class="acts"><button class="td-ghost" data-act="home-add-meal" data-meal="'+m.id+'">记'+esc(m.name)+'</button>'+
-        (prevArr.length?'<button class="td-ghost" data-act="home-copy-meal" data-meal="'+m.id+'">复制昨天'+esc(m.name)+'（'+prevArr.length+' 项）</button>':'')+
-        '</div></div>';
+      if(prevArr.length)h+='<div class="zq-empty"><button class="zq-ghost" data-act="home-copy-meal" data-meal="'+m.id+'">复制昨天'+esc(m.name)+'（'+prevArr.length+' 项）</button></div>';
     }else{
       arr.forEach(function(it){
-        h+='<div class="td-food"><div class="tx"><b>'+esc(it.name)+unsyncedDot(dcur)+'</b><span>'+esc(portionText(it))+' · 碳 '+round1(foodC(it))+'g · 脂 '+round1(foodF(it))+'g</span></div>'+
-          '<div class="kc"><b>'+n0(foodKcal(it))+'</b><span>千卡 · '+round1(foodP(it))+'g 蛋白</span></div>'+
+        h+='<div class="zq-food"><span class="zq-thumb">'+esc(String(it.name).slice(0,1))+'</span><div class="tx"><b>'+esc(it.name)+unsyncedDot(dcur)+'</b><span>'+esc(portionText(it))+' · 蛋白 '+round1(foodP(it))+'g</span></div>'+
+          '<div class="kc">'+n0(foodKcal(it))+' 千卡</div>'+
           '<button class="td-iconbtn" data-act="food-open" data-d="'+esc(dcur)+'" data-meal="'+m.id+'" data-id="'+esc(it.id)+'" aria-label="编辑">✎</button>'+
           '<button class="td-iconbtn danger" data-act="home-del-food" data-d="'+esc(dcur)+'" data-meal="'+m.id+'" data-id="'+esc(it.id)+'" aria-label="删除">✕</button></div>';
         if(foodEdit&&foodEdit.id===it.id&&foodEdit.date===dcur)h+=foodInlineHTML(it);
@@ -6018,7 +6096,8 @@ function renderHome(){
     }
     h+='</section>';
   });
-  if(totalRows)h+='<div class="td-rows"><div class="td-total"><span>合计 '+n0(s.kcal)+' 千卡</span><span>蛋白 '+round1(s.protein)+'g</span><span>碳水 '+round1(s.carb)+'g</span><span>脂肪 '+round1(s.fat)+'g</span></div></div>';
+  h+='</div>';
+  if(totalRows)h+='<div class="td-rows zq-totalcard"><div class="td-total"><span>合计 '+n0(s.kcal)+' 千卡</span><span>蛋白 '+round1(s.protein)+'g</span><span>碳水 '+round1(s.carb)+'g</span><span>脂肪 '+round1(s.fat)+'g</span></div></div>';
   /* 训练摘要 */
   var wsAll=state.workouts.slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var wLast=wsAll[0],wb=workoutBrief(wLast),wkOpen=wkDetailOpen,wSm=workoutSummary(wLast);
@@ -6029,6 +6108,7 @@ function renderHome(){
     '<span class="chev">›</span></button>'+
     (wb&&wkOpen?('<div style="padding:4px 16px 14px"><div class="wt">'+esc(wb.title)+'</div>'+homeWkDetailHTML(wLast,wkOpen)+'</div>'):'')+
     '</div>';
+  h+=coachCardHTML();
   h+='<button class="td-fab" data-act="go-record-food" aria-label="记录一餐">＋</button></div>';
   return h;
 }
