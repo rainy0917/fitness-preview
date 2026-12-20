@@ -1974,6 +1974,93 @@ body.large-text .td-row{min-height:68px}
 body.large-text .td-verdict{grid-template-columns:1fr}
 body.large-text .td-v{border-bottom:1px solid var(--line)}
 
+
+/* ===== P1 试改 2026-12-20：竞品综合清单（自律茄子/MFP/Cal AI/Yazio 取长）===== */
+.td-home{--td-ink:#1c2430;--td-sub:#7a828e;--td-card:#fff;--td-hair:rgba(28,36,48,.08);
+ background:#faf6ef;border:1px solid rgba(28,36,48,.06);border-radius:28px;
+ padding:16px 16px 88px;margin:4px -6px 0;color:var(--td-ink);
+ box-shadow:0 10px 30px rgba(90,70,40,.07)}
+html:not([data-theme="light"]) .td-home{--td-ink:#eef3f6;--td-sub:#93a5b5;--td-card:#17222d;--td-hair:rgba(255,255,255,.09);
+ background:#0e161f;border-color:rgba(255,255,255,.07);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.td-home .td-greet{font-size:20px;font-weight:750;letter-spacing:-.015em;color:var(--td-ink)}
+.td-home .td-sub,.td-home .td-sync{color:var(--td-sub)}
+.td-home .td-ava{background:#1b2a4a;color:#fff;font-weight:700}
+html:not([data-theme="light"]) .td-home .td-ava{background:#3ed9a0;color:#062b1f}
+.td-home .td-switch{min-height:44px;background:var(--td-card);border:1px solid var(--td-hair);color:var(--td-ink);border-radius:999px;padding:0 16px}
+.td-datebar{margin-bottom:6px}
+.td-date-top{display:flex;align-items:center;gap:8px;min-height:44px}
+.td-date-top .dpick{flex:1;text-align:left;padding-left:2px}
+.td-date-top .d{font-size:15px;font-weight:700;color:var(--td-ink)}
+.td-date-top .sub{font-size:12px;color:var(--td-sub);margin-left:6px;font-weight:500}
+.td-navbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--td-hair);background:var(--td-card);color:var(--td-ink);font-size:20px;line-height:1}
+.td-navbtn[disabled]{opacity:.35}
+.td-todaybtn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--td-hair);background:var(--td-card);color:var(--td-ink);font-size:13px;font-weight:650}
+.td-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.td-day{min-height:52px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--td-sub);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 0}
+.td-day span{font-size:11px;font-weight:600}
+.td-day b{font-size:16px;font-weight:700;color:var(--td-ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.td-day.today b{color:#c2601a}
+html:not([data-theme="light"]) .td-day.today b{color:#ffb067}
+.td-day.on{background:#1b2a4a;border-color:#1b2a4a}
+.td-day.on span,.td-day.on b{color:#fff}
+html:not([data-theme="light"]) .td-day.on{background:#3ed9a0;border-color:#3ed9a0}
+html:not([data-theme="light"]) .td-day.on span,html:not([data-theme="light"]) .td-day.on b{color:#062b1f}
+.td-home .td-energy{background:var(--td-card);border:1px solid var(--td-hair);border-radius:24px;
+ padding:20px;box-shadow:0 6px 20px rgba(90,70,40,.06);color:var(--td-ink)}
+html:not([data-theme="light"]) .td-home .td-energy{box-shadow:none}
+.td-home .td-e-top{color:var(--td-sub);font-size:12px;letter-spacing:.08em}
+.td-home .td-ring{width:136px;height:136px;background:conic-gradient(#1b2a4a calc(var(--p)*1%),rgba(28,36,48,.10) 0)}
+html:not([data-theme="light"]) .td-home .td-ring{background:conic-gradient(#3ed9a0 calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.td-home .td-ring.over{background:conic-gradient(#d94f4f calc(var(--p)*1%),rgba(28,36,48,.10) 0)}
+.td-home .td-ring-in{width:112px;height:112px;background:var(--td-card)}
+.td-ring-lab{display:block;font-size:12px;color:var(--td-sub);font-weight:650;margin-bottom:2px}
+.td-home .td-ring-in b{font-size:36px;font-weight:800;letter-spacing:-.035em;color:var(--td-ink)}
+.td-home .td-ring-in span{color:var(--td-sub)}
+.td-e-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:13px}
+.td-e-row span{color:var(--td-sub);font-weight:550}
+.td-e-row b{font-size:14.5px;font-weight:750;color:var(--td-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-home .td-e-line{font-size:13px;margin-top:8px}
+.td-home .td-bar{background:rgba(28,36,48,.08);height:8px}
+html:not([data-theme="light"]) .td-home .td-bar{background:rgba(255,255,255,.12)}
+.td-home .td-fill{background:#1b2a4a}
+html:not([data-theme="light"]) .td-home .td-fill{background:#3ed9a0}
+.td-home .td-band{background:rgba(34,160,107,.20)}
+.td-home .td-e-foot,.td-home .td-tail{color:var(--td-sub)}
+.td-home .td-sec{margin:24px 2px 10px}
+.td-home .td-sec h2{font-size:16px;font-weight:750;color:var(--td-ink)}
+.td-home .td-sec span{color:var(--td-sub)}
+.td-home .td-macros,.td-home .td-rows,.td-home .td-meal{background:var(--td-card);border:1px solid var(--td-hair);
+ border-radius:22px;box-shadow:0 4px 16px rgba(90,70,40,.05)}
+html:not([data-theme="light"]) .td-home .td-macros,html:not([data-theme="light"]) .td-home .td-rows,html:not([data-theme="light"]) .td-home .td-meal{box-shadow:none}
+.td-home .td-macro{color:var(--td-ink);border-bottom-color:var(--td-hair);min-height:56px}
+.td-home .td-macro .vl em,.td-home .td-macro .st{color:var(--td-sub)}
+.td-home .td-mbar{background:rgba(28,36,48,.08);height:7px}
+html:not([data-theme="light"]) .td-home .td-mbar{background:rgba(255,255,255,.12)}
+.td-home .td-row{color:var(--td-ink);border-bottom-color:var(--td-hair)}
+.td-home .td-row .tx span,.td-home .td-row .vl em,.td-home .td-row .chev{color:var(--td-sub)}
+.td-home .td-meal-h h3{color:var(--td-ink);font-size:15px;font-weight:750}
+.td-home .td-meal-h .sum{color:var(--td-sub)}
+.td-home .td-add{min-height:44px;min-width:76px;padding:0 16px;background:rgba(27,42,74,.07);color:#1b2a4a;font-weight:750}
+html:not([data-theme="light"]) .td-home .td-add{background:rgba(62,217,160,.16);color:#3ed9a0}
+.td-home .td-empty{color:var(--td-sub);border-top-color:var(--td-hair);padding:6px 16px 16px}
+.td-home .td-ghost{min-height:44px;padding:0 18px;border:1px solid var(--td-hair);color:var(--td-ink);background:transparent;font-weight:700}
+.td-home .td-food{border-top-color:var(--td-hair)}
+.td-home .td-food .tx b,.td-home .td-food .kc b{color:var(--td-ink)}
+.td-home .td-food .tx span,.td-home .td-food .kc span{color:var(--td-sub)}
+.td-home .td-iconbtn{width:44px;height:44px;border-color:var(--td-hair);color:var(--td-sub)}
+.td-home .td-total{color:var(--td-ink)}
+.td-fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(92px + env(safe-area-inset-bottom));
+ width:58px;height:58px;border-radius:50%;border:0;background:#1b2a4a;color:#fff;font-size:28px;font-weight:600;line-height:1;
+ box-shadow:0 12px 28px rgba(27,42,74,.35);z-index:30}
+html:not([data-theme="light"]) .td-fab{background:#3ed9a0;color:#062b1f;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.td-fab:active{transform:scale(.96)}
+body.large-text .td-home .td-ring{width:152px;height:152px}
+body.large-text .td-home .td-ring-in{width:126px;height:126px}
+body.large-text .td-home .td-ring-in b{font-size:42px}
+body.large-text .td-day{min-height:60px}
+@media (max-width:370px){.td-home .td-e-main{gap:14px}.td-home .td-ring{width:122px;height:122px}.td-home .td-ring-in{width:100px;height:100px}.td-home .td-ring-in b{font-size:31px}}
+
 </style>
 <script>
 (function(){
@@ -2028,7 +2115,7 @@ function cloudGenBump(){
 function K(){return cloudUser?(KEY+'_u_'+cloudUser.id):KEY;}
 var CURRENT_VERSION=8;
 /* App 名称与展示版本：每次功能改动把 APP_VERSION 的末位 +1（1.0.0 → 1.0.1 …）；数据格式版本 CURRENT_VERSION 只在数据结构变化时升 */
-var APP_NAME='健身手账',APP_VERSION='1.0.50';
+var APP_NAME='健身手账',APP_VERSION='1.0.51';
 /* 管理员邮箱：只有这些账号能看到「设置」和「连接配置」 */
 /* 管理员身份由服务端判定（app_users.role + status），前端只缓存结果。
    以前是按邮箱硬编码，但 HTML 在公开桶里，前端说了算等于没有规则。
@@ -2140,13 +2227,22 @@ var openGrp={},openGrpRec={},openGrpHome={},openGrpRo={};
 var homeDate='';
 function homeD(){return homeDate||todayStr();}
 function homeDateBarHTML(){
-  var d=homeD(),isT=d===todayStr();
-  return '<div class="datebar">'+
-    '<button class="iconbtn" data-act="home-prev" aria-label="前一天">‹</button>'+
-    '<label class="dpick"><input type="date" id="home-date" value="'+d+'" max="'+todayStr()+'" aria-label="选择日期">'+
+  var d=homeD(),isT=d===todayStr(),today=todayStr();
+  var end=today;
+  if(d<addDays(end,-6)){end=addDays(d,3);if(end>today)end=today;}
+  var strip='';
+  for(var i=6;i>=0;i--){
+    var ds=addDays(end,-i),dt=new Date(ds+'T12:00:00');
+    strip+='<button class="td-day'+(ds===d?' on':'')+(ds===today?' today':'')+'" data-act="home-set-date" data-d="'+ds+'" aria-label="'+labelFull(ds)+'">'+
+      '<span>'+WEEK[dt.getDay()].slice(1)+'</span><b>'+dt.getDate()+'</b></button>';
+  }
+  return '<div class="td-datebar"><div class="td-date-top">'+
+    '<button class="td-navbtn" data-act="home-prev" aria-label="前一天">‹</button>'+
+    '<label class="dpick"><input type="date" id="home-date" value="'+d+'" max="'+today+'" aria-label="选择日期">'+
       '<span class="d">'+labelFull(d)+'<span class="sub">'+relLabel(d)+'</span></span></label>'+
-    '<button class="iconbtn" data-act="home-next" aria-label="后一天"'+(d<todayStr()?'':' disabled')+'>›</button>'+
-    '<button class="tbtn tbtn3" data-act="home-today"'+(isT?' disabled':'')+'>回今天</button></div>';
+    '<button class="td-navbtn" data-act="home-next" aria-label="后一天"'+(d<today?'':' disabled')+'>›</button>'+
+    (isT?'':'<button class="td-todaybtn" data-act="home-today">回今天</button>')+
+    '</div><div class="td-strip">'+strip+'</div></div>';
 }
 var editWid=null,editBuf=null,editErr='';
 function syncEquipUI(){
@@ -5849,22 +5945,22 @@ function renderHome(){
   var remainLab=kcalSt==='ok'?'已达标':(overMax>0?'已超出':(gi.key==='lose'?'还能吃':'还要吃'));
   var remainVal=kcalSt==='ok'?'✓':n0(overMax>0?overMax:remain);
   var proLeft=Math.max(0,Math.round((TO.protein-s.protein)*10)/10);
-  var h=homeDateBarHTML();
+  var h='<div class="td-home">'+homeDateBarHTML();
   h+='<div class="td-head"><div class="td-ava">'+esc(avatarLetter())+'</div>'+
     '<div class="td-who"><div class="td-greet">'+greetingWord()+'，'+esc(displayName())+'</div>'+
     '<div class="td-sub">'+labelFull(dcur)+' · '+esc(gi.name)+' · 目标 '+TO.kcalMin+'–'+TO.kcalMax+' 千卡</div></div>'+
     '<button class="td-switch" data-act="home-member">切换成员</button></div>';
   h+=tdSyncHTML();
-  h+='<div class="td-verdict">'+
-    '<div class="td-v main'+(overMax>0?' over':'')+'"><span>'+remainLab+'</span><b>'+remainVal+(kcalSt==='ok'?'':'<em>千卡</em>')+'</b></div>'+
-    '<div class="td-v"><span>'+(proLeft>0?'蛋白还差':'蛋白已达标')+'</span><b>'+(proLeft>0?proLeft+'<em>g</em>':'✓')+'</b></div>'+
-    '<div class="td-v"><span>'+(burned>0?'已运动消耗':'今天还没动')+'</span><b>'+n0(burned)+'<em>千卡</em></b></div></div>';
+  /* 结论只留一个大数字（剩余热量环），蛋白/消耗降为次级行 */
   /* 能量核心 */
   h+='<section class="td-energy"><div class="td-e-top"><span>'+dayWord+'能量</span>'+statusPill(kcalSt,kcalTxt)+'</div>'+
-    '<div class="td-e-main"><div class="td-ring'+(pctRaw>100?' over':'')+'" style="--p:'+ringP+'"><div class="td-ring-in"><div><b>'+pctRaw+'%</b><br><span>目标进度</span></div></div></div>'+
-    '<div class="td-e-side"><div class="td-e-big">'+n0(s.kcal)+'<em>千卡已摄入</em></div>'+
-    '<div class="td-e-line '+kcalSt+'">'+gapLineHTML(s.kcal,TO)+'</div>'+
-    '<div class="td-e-meta">需要 '+n0(TO.kcalMin)+'–'+n0(TO.kcalMax)+' · 运动消耗 '+n0(burned)+'</div></div></div>'+
+    '<div class="td-e-main"><div class="td-ring'+(pctRaw>100?' over':'')+'" style="--p:'+ringP+'"><div class="td-ring-in"><div><span class="td-ring-lab">'+remainLab+'</span><b>'+remainVal+'</b><span>'+(kcalSt==='ok'?'在目标区间':'千卡')+'</span></div></div></div>'+
+    '<div class="td-e-side">'+
+    '<div class="td-e-row"><span>已摄入</span><b>'+n0(s.kcal)+' 千卡</b></div>'+
+    '<div class="td-e-row"><span>目标区间</span><b>'+n0(TO.kcalMin)+'–'+n0(TO.kcalMax)+'</b></div>'+
+    '<div class="td-e-row"><span>'+(proLeft>0?'蛋白还差':'蛋白')+'</span><b>'+(proLeft>0?proLeft+' g':'已达标')+'</b></div>'+
+    '<div class="td-e-row"><span>运动消耗</span><b>'+n0(burned)+' 千卡</b></div>'+
+    '<div class="td-e-line '+kcalSt+'">'+gapLineHTML(s.kcal,TO)+'</div></div></div>'+
     '<div class="td-bar"><i class="td-band" style="left:'+bandL.toFixed(1)+'%;right:'+bandR.toFixed(1)+'%"></i><i class="td-fill'+(kcalSt==='over'?' over':'')+'" style="width:'+fillW.toFixed(1)+'%"></i></div>'+
     '<div class="td-e-foot"><span>0</span><span>目标区间 '+n0(TO.kcalMin)+'–'+n0(TO.kcalMax)+'</span><span>'+n0(Math.round(scale))+'</span></div>'+
     '<div class="td-tail">'+esc(tailLine)+'</div></section>';
@@ -5874,9 +5970,9 @@ function renderHome(){
     return d>0?('还差 '+d+unit+' 到目标'):('已超 '+Math.abs(d)+unit);
   }
   h+='<div class="td-sec"><h2>营养素</h2><span>点一行看详情</span></div><div class="td-macros">'+
-    tdMacroHTML('蛋白质','蛋白质','#56B8F5',s.protein,TO.protein,statusOf('protein',s.protein,dcur),macroSub(s.protein,TO.protein,'g'))+
-    tdMacroHTML('碳水','碳水','#E8B75D',s.carb,TO.carb,statusOf('carb',s.carb,dcur),macroSub(s.carb,TO.carb,'g'))+
-    tdMacroHTML('脂肪','脂肪','#C18AE8',s.fat,TO.fat,statusOf('fat',s.fat,dcur),macroSub(s.fat,TO.fat,'g'))+
+    tdMacroHTML('蛋白质','蛋白质','#22a06b',s.protein,TO.protein,statusOf('protein',s.protein,dcur),macroSub(s.protein,TO.protein,'g'))+
+    tdMacroHTML('碳水','碳水','#e07b24',s.carb,TO.carb,statusOf('carb',s.carb,dcur),macroSub(s.carb,TO.carb,'g'))+
+    tdMacroHTML('脂肪','脂肪','#c99a12',s.fat,TO.fat,statusOf('fat',s.fat,dcur),macroSub(s.fat,TO.fat,'g'))+
   '</div>';
   /* 身体与活动：紧凑行，不是同款卡片 */
   var wKg=lw?Number(lw.kg):null,wGoal=Number(p.weightGoal)||0;
@@ -5892,7 +5988,7 @@ function renderHome(){
       '<span class="tx"><b>运动消耗</b><span>训练 '+n0(tK)+(aK?' + 步数 '+n0(aK):'')+'</span></span>'+
       '<span class="vl">'+n0(burned)+'<em> 千卡</em></span><span class="chev">›</span></button>'+
   '</div>';
-  h+='<button class="td-cta" data-act="go-record-food">＋ 记录一餐</button>';
+
   h+=coachCardHTML();
   /* 餐次分组：每餐独立区块，空状态给下一步 */
   var mealColors=['#E8B75D','#56B8F5','#3ed9a0','#C18AE8','#ee8a62','#8794a2'];
@@ -5933,6 +6029,7 @@ function renderHome(){
     '<span class="chev">›</span></button>'+
     (wb&&wkOpen?('<div style="padding:4px 16px 14px"><div class="wt">'+esc(wb.title)+'</div>'+homeWkDetailHTML(wLast,wkOpen)+'</div>'):'')+
     '</div>';
+  h+='<button class="td-fab" data-act="go-record-food" aria-label="记录一餐">＋</button></div>';
   return h;
 }
 function workoutSummary(w){
@@ -10714,6 +10811,7 @@ document.addEventListener('click',function(e){
   if(act==='home-prev'){homeDate=addDays(homeD(),-1);render();return;}
   if(act==='home-next'){var nx=addDays(homeD(),1);if(nx<=todayStr())homeDate=nx;render();return;}
   if(act==='home-today'){homeDate='';render();return;}
+  if(act==='home-set-date'){var sd=t.getAttribute('data-d');if(sd&&sd<=todayStr())homeDate=(sd===todayStr()?'':sd);render();return;}
   if(act==='home-food'){homeOpen=(homeOpen==='food'?'':'food');render();return;}
   if(act==='home-member'){view='settings';render();window.scrollTo(0,0);return;}
   if(act==='home-go-train'){view='train';render();window.scrollTo(0,0);return;}
