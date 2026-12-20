@@ -1,0 +1,777 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FITDAY · 健身与饮食</title>
+<style>
+:root{
+ --bg:#101116;
+ --surface:#191a22;
+ --surface2:#22232d;
+ --surface3:#292b36;
+ --line:rgba(255,255,255,.075);
+ --text:#f5f5f7;
+ --muted:#898b99;
+ --primary:#a9f36b;
+ --primary-rgb:169,243,107;
+ --secondary:#a78bfa;
+ --orange:#ffad70;
+ --blue:#78baff;
+ --radius:20px;
+ --nav-h:72px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
+ "PingFang SC","Microsoft YaHei",sans-serif;
+ -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{max-width:520px;min-height:100vh;margin:auto;position:relative;
+ padding-bottom:100px;overflow:hidden}
+header{
+ height:68px;padding:0 22px;display:flex;align-items:center;
+ justify-content:space-between;position:sticky;top:0;z-index:10;
+ background:rgba(16,17,22,.93);backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--line)
+}
+.logo{font-weight:900;font-size:19px;letter-spacing:2px}
+.logo span{color:var(--primary)}
+.header-right{display:flex;gap:12px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;
+ background:linear-gradient(135deg,#e6b18a,#6d5272);
+ display:grid;place-items:center;font-size:17px}
+.icon-btn{width:36px;height:36px;border-radius:50%;
+ background:var(--surface2);display:grid;place-items:center}
+.page{display:none;padding:20px 19px;animation:pageIn .3s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(9px)}
+ to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px}
+h1{font-size:27px;margin:7px 0 4px;letter-spacing:-.7px}
+h2{font-size:18px;margin:0}
+h3{font-size:14px;margin:0}
+.sub{font-size:12px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;
+ align-items:center;margin:25px 0 13px}
+.more{font-size:12px;color:var(--primary);background:none}
+
+/* 胶囊切换 */
+.switch-wrap{
+ background:#24252e;padding:4px;border-radius:15px;
+ display:flex;position:relative;margin-top:23px;height:48px;
+}
+.switch-slider{
+ position:absolute;top:4px;left:4px;width:calc(50% - 4px);
+ height:40px;background:var(--primary);border-radius:12px;
+ transition:transform .38s cubic-bezier(.2,.8,.2,1);
+ box-shadow:0 4px 18px rgba(var(--primary-rgb),.16)
+}
+.switch-wrap[data-mode="food"] .switch-slider{transform:translateX(100%)}
+.switch-btn{position:relative;z-index:1;flex:1;background:none;
+ color:#858694;font-size:13px;font-weight:700;transition:color .3s}
+.switch-btn.selected{color:#17191a}
+.mode-content{display:none;opacity:0;transform:translateY(8px)}
+.mode-content.visible{display:block;animation:crossFade .38s ease forwards}
+@keyframes crossFade{to{opacity:1;transform:translateY(0)}}
+
+/* 首页 */
+.hero{
+ margin-top:19px;border-radius:23px;overflow:hidden;
+ background:linear-gradient(130deg,#2c3330,#20232a 58%,#39312e);
+ min-height:185px;padding:20px;position:relative
+}
+.hero:after{
+ content:"";position:absolute;width:180px;height:180px;
+ border-radius:50%;background:var(--primary);
+ opacity:.09;filter:blur(40px);right:-35px;top:5px
+}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:10px;padding:6px 9px;border-radius:7px;
+ background:rgba(var(--primary-rgb),.14);color:var(--primary)}
+.hero h2{font-size:24px;line-height:1.4;margin:15px 0 4px}
+.hero p{font-size:12px;color:#aaa;margin:0}
+.hero-bottom{display:flex;align-items:center;gap:12px;margin-top:19px}
+.primary-btn{background:var(--primary);color:#17191a;
+ border-radius:12px;padding:11px 17px;font-size:12px;font-weight:800}
+.circle-play{width:36px;height:36px;border:1px solid #ffffff50;
+ border-radius:50%;display:grid;place-items:center}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat-card{background:var(--surface);border:1px solid var(--line);
+ padding:16px;border-radius:18px;min-width:0}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{font-size:16px}
+.stat-number{font-size:27px;font-weight:800;margin:12px 0 4px;
+ font-variant-numeric:tabular-nums}
+.stat-number small{font-size:11px;color:var(--muted);font-weight:500}
+.stat-bottom{font-size:10px;color:var(--muted)}
+.mini-track{height:5px;background:#343640;border-radius:9px;
+ margin-top:13px;overflow:hidden}
+.mini-fill{height:100%;width:0;background:var(--primary);
+ border-radius:9px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+/* 能量环 */
+.energy-card{background:var(--surface);border:1px solid var(--line);
+ border-radius:21px;padding:19px;display:flex;align-items:center;gap:20px}
+.energy-ring{width:116px;height:116px;flex-shrink:0;position:relative}
+.energy-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#30313a;stroke-width:9}
+.ring-value{fill:none;stroke:var(--primary);stroke-width:9;
+ stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;
+ transition:stroke-dashoffset 1.3s ease}
+.ring-center{position:absolute;inset:0;display:flex;
+ flex-direction:column;align-items:center;justify-content:center}
+.ring-center strong{font-size:25px}
+.ring-center small{font-size:10px;color:var(--muted)}
+.energy-info{flex:1}
+.energy-info .big{font-size:22px;font-weight:800;margin:8px 0}
+.energy-info p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}
+.nutrient{display:flex;align-items:center;gap:8px;margin-top:11px}
+.nutrient label{width:26px;font-size:10px;color:var(--muted)}
+.nutrient-track{height:5px;flex:1;background:#343640;border-radius:8px}
+.nutrient-fill{height:100%;border-radius:8px;width:0;transition:width 1s}
+.nutrient span{font-size:10px;width:28px;text-align:right}
+
+/* 列表 */
+.list-card{background:var(--surface);border-radius:18px;
+ overflow:hidden;border:1px solid var(--line)}
+.list-item{display:flex;align-items:center;padding:14px;
+ gap:12px;border-bottom:1px solid var(--line)}
+.list-item:last-child{border:0}
+.thumb{width:58px;height:58px;flex-shrink:0;border-radius:13px;
+ display:grid;place-items:center;font-size:25px;
+ background:linear-gradient(145deg,#353d36,#20262b)}
+.item-info{flex:1;min-width:0}
+.item-info strong{font-size:13px;display:block}
+.item-info small{font-size:10px;color:var(--muted);
+ display:block;margin-top:6px}
+.item-right{text-align:right}
+.item-right strong{font-size:13px}
+.item-right small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.round-action{width:32px;height:32px;border-radius:50%;
+ background:var(--surface3);display:grid;place-items:center;
+ color:var(--primary);font-size:18px}
+
+/* 训练页面 */
+.video-card{height:220px;border-radius:22px;overflow:hidden;
+ position:relative;background:
+ linear-gradient(0deg,#090b0d 0%,transparent 85%),
+ linear-gradient(130deg,#354139,#14171a 70%,#33352d);
+ display:flex;align-items:center;justify-content:center}
+.video-card:before{content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse at 55% 40%,#87917a44,transparent 55%)}
+.play-large{position:relative;width:54px;height:54px;
+ border:1px solid #ffffff8a;border-radius:50%;display:grid;
+ place-items:center;background:#ffffff18;backdrop-filter:blur(8px)}
+.video-caption{position:absolute;bottom:18px;left:18px}
+.video-caption strong{font-size:18px}
+.video-caption p{font-size:11px;color:#bbb;margin:6px 0 0}
+.action-row{display:flex;gap:8px;margin-top:13px}
+.pill{padding:9px 13px;border-radius:10px;background:var(--surface2);
+ color:#aaa;font-size:11px}
+.pill.active{background:rgba(var(--primary-rgb),.15);color:var(--primary)}
+/* 身体数据 */
+.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.body-card{padding:16px;background:var(--surface);
+ border:1px solid var(--line);border-radius:17px;text-align:left}
+.body-card .value{font-size:25px;font-weight:800;margin:10px 0 3px}
+.body-card .trend{font-size:10px;color:var(--primary)}
+.spark{height:26px;display:flex;align-items:end;gap:4px;margin-top:10px}
+.spark i{display:block;flex:1;border-radius:3px 3px 0 0;
+ background:var(--primary);opacity:.55}
+.chart{height:170px;width:100%;display:block;overflow:visible}
+.chart-grid{stroke:#383944;stroke-dasharray:3 4}
+.chart-line{fill:none;stroke:var(--primary);stroke-width:3;
+ stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:url(#areaGradient);opacity:.32}
+.chart-dot{fill:var(--primary);stroke:var(--surface);stroke-width:3}
+
+/* 导航 */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+ width:min(520px,100%);height:75px;z-index:20;
+ background:rgba(24,25,33,.95);backdrop-filter:blur(20px);
+ border-top:1px solid var(--line);display:flex;
+ justify-content:space-around;padding:8px 9px env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;
+ background:none;color:#777987;font-size:10px;transition:.25s}
+.nav-item .nav-icon{font-size:19px;transition:.25s}
+.nav-item.active{color:var(--primary)}
+.nav-item.active .nav-icon{transform:translateY(-3px) scale(1.1)}
+
+/* 弹层 */
+.modal-layer{position:fixed;inset:0;z-index:50;
+ background:#0009;opacity:0;visibility:hidden;
+ transition:opacity .28s,visibility .28s;display:flex;
+ align-items:flex-end;justify-content:center}
+.modal-layer.open{opacity:1;visibility:visible}
+.sheet{background:#1b1c25;width:min(520px,100%);
+ border-radius:25px 25px 0 0;padding:12px 20px 30px;
+ max-height:90vh;overflow-y:auto;
+ transform:translateY(100%);
+ transition:transform .42s cubic-bezier(.22,.85,.25,1);
+ border:1px solid #ffffff10}
+.modal-layer.open .sheet{transform:translateY(0)}
+.sheet-handle{width:38px;height:4px;border-radius:8px;
+ background:#565761;margin:2px auto 21px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:19px}
+.sheet-head h2{font-size:20px}
+.close{width:31px;height:31px;border-radius:50%;
+ background:var(--surface3);color:#aaa}
+.date-row{display:flex;gap:8px;margin:15px 0 20px}
+.date-box{flex:1;text-align:center;padding:12px 3px;
+ background:var(--surface2);border-radius:12px;color:#aaa;font-size:11px}
+.date-box strong{display:block;font-size:16px;margin-bottom:5px;color:white}
+.date-box.selected{background:var(--primary);color:#26301c}
+.date-box.selected strong{color:#20291b}
+.plan-option{display:flex;align-items:center;gap:12px;
+ padding:13px;background:var(--surface2);border-radius:14px;
+ margin-bottom:9px;border:1px solid transparent}
+.plan-option.selected{border-color:var(--primary);
+ background:rgba(var(--primary-rgb),.08)}
+.plan-option .thumb{width:48px;height:48px}
+.plan-option strong{font-size:13px}
+.plan-option small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.plan-option .check{margin-left:auto;color:var(--primary)}
+.sheet-submit{width:100%;margin-top:15px;padding:15px;
+ background:var(--primary);color:#161a13;border-radius:14px;
+ font-weight:800;font-size:13px}
+
+/* 叠层详情 */
+.detail-layer{position:fixed;inset:0;z-index:60;
+ background:#000b;display:flex;align-items:flex-end;
+ justify-content:center;opacity:0;visibility:hidden;transition:.25s}
+.detail-layer.open{opacity:1;visibility:visible}
+.detail-sheet{background:#20212a;width:min(520px,100%);
+ border-radius:25px 25px 0 0;padding:20px 20px 35px;
+ transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.detail-layer.open .detail-sheet{transform:translateY(0)}
+.detail-visual{height:175px;border-radius:17px;
+ background:linear-gradient(140deg,#37493c,#1c2522,#35302d);
+ display:grid;place-items:center;font-size:57px;margin-bottom:18px}
+.detail-meta{display:flex;gap:8px;margin:12px 0}
+.detail-meta span{background:var(--surface3);padding:7px 10px;
+ border-radius:8px;font-size:10px;color:#bbb}
+.detail-desc{font-size:12px;color:#aaa;line-height:1.9}
+.step-list{margin-top:15px}
+.step{font-size:12px;color:#ccc;padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* 图表放大弹层 */
+.chart-sheet{background:#1c1d26;width:min(520px,100%);
+ border-radius:25px 25px 0 0;padding:20px 20px 35px;
+ transform:translateY(100%);transition:transform .4s}
+.detail-layer.chart-open .chart-sheet{transform:translateY(0)}
+.chart-tabs{display:flex;gap:8px;margin:15px 0}
+.chart-tab{padding:9px 15px;border-radius:10px;background:var(--surface2);
+ color:#aaa;font-size:11px}
+.chart-tab.active{background:var(--primary);color:#171a15}
+.big-number{font-size:36px;font-weight:900;margin:18px 0 3px}
+.chart-period{font-size:11px;color:var(--muted)}
+.large-chart{width:100%;height:220px;margin-top:15px}
+
+/* 设置 */
+.setting-row{display:flex;align-items:center;justify-content:space-between;
+ padding:17px 0;border-bottom:1px solid var(--line);font-size:13px}
+.theme-options{display:flex;gap:13px;margin:18px 0}
+.theme-dot{width:35px;height:35px;border-radius:50%;
+ border:3px solid transparent;outline:1px solid #555}
+.theme-dot.selected{outline:2px solid white;outline-offset:3px}
+.toast{position:fixed;z-index:100;bottom:95px;left:50%;
+ transform:translate(-50%,20px);background:#eee;color:#222;
+ padding:11px 19px;border-radius:30px;font-size:12px;
+ opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">FIT<span>DAY</span></div>
+ <div class="header-right">
+  <button class="icon-btn" onclick="toast('今天已经连续打卡 7 天！')">♧</button>
+  <button class="icon-btn" onclick="showPage('settings')">⚙</button>
+  <div class="avatar">👤</div>
+ </div>
+</header>
+
+<!-- 首页 -->
+<main id="home" class="page active">
+ <div class="eyebrow">MONDAY · DECEMBER 21</div>
+ <h1>早上好，今天也要加油。</h1>
+ <div class="sub">坚持一点点，改变看得见。</div>
+
+ <div class="switch-wrap" id="modeSwitch" data-mode="training">
+  <div class="switch-slider"></div>
+  <button class="switch-btn selected" onclick="switchMode('training')">训练计划</button>
+  <button class="switch-btn" onclick="switchMode('food')">饮食管理</button>
+ </div>
+
+ <div id="trainingContent" class="mode-content visible">
+  <div class="hero">
+   <div class="hero-top">
+    <span class="tag">TODAY'S WORKOUT</span>
+    <span style="font-size:12px;color:#bbb">01 / 07</span>
+   </div>
+   <h2>力量训练日<br>突破自己的极限。</h2>
+   <p>上肢力量 · 胸部 · 肩部 · 约 35 分钟</p>
+   <div class="hero-bottom">
+    <button class="primary-btn" onclick="openSchedule()">安排训练　→</button>
+    <span class="circle-play" onclick="openAction('卧推训练')">▶</span>
+   </div>
+  </div>
+  <div class="section-head">
+   <h2>今日训练数据</h2><span class="sub">实时统计</span>
+  </div>
+  <div class="stats-grid">
+   <div class="stat-card">
+    <div class="stat-top"><span class="sub">训练时长</span>⏱</div>
+    <div class="stat-number"><span class="count" data-target="35">0</span><small> min</small></div>
+    <div class="stat-bottom">目标 45 分钟</div>
+    <div class="mini-track"><div class="mini-fill" data-width="78%"></div></div>
+   </div>
+   <div class="stat-card">
+    <div class="stat-top"><span class="sub">消耗热量</span>🔥</div>
+    <div class="stat-number"><span class="count" data-target="286">0</span><small> kcal</small></div>
+    <div class="stat-bottom">比昨天多 12%</div>
+    <div class="mini-track"><div class="mini-fill" data-width="68%"></div></div>
+   </div>
+  </div>
+  <div class="section-head">
+   <h2>推荐训练</h2>
+   <button class="more" onclick="showPage('training')">全部训练 →</button>
+  </div>
+  <div class="list-card">
+   <div class="list-item" onclick="openAction('哑铃卧推')">
+    <div class="thumb">🏋️</div>
+    <div class="item-info"><strong>哑铃卧推</strong><small>胸部训练 · 4 组 × 12 次</small></div>
+    <div class="round-action">›</div>
+   </div>
+   <div class="list-item" onclick="openAction('侧平举')">
+    <div class="thumb">💪</div>
+    <div class="item-info"><strong>哑铃侧平举</strong><small>肩部训练 · 3 组 × 15 次</small></div>
+    <div class="round-action">›</div>
+   </div>
+  </div>
+ </div>
+
+ <div id="foodContent" class="mode-content">
+  <div class="hero" style="background:linear-gradient(130deg,#49382d,#24232a)">
+   <div class="hero-top"><span class="tag">DAILY NUTRITION</span><span>🥑</span></div>
+   <h2>吃得健康，<br>才能练得更好。</h2>
+   <p>合理分配营养，保持每日能量平衡。</p>
+   <div class="hero-bottom">
+    <button class="primary-btn" onclick="showPage('food')">记录今日饮食 →</button>
+   </div>
+  </div>
+  <div class="section-head"><h2>今日能量摄入</h2><span class="sub">目标 2200 kcal</span></div>
+  <div class="energy-card">
+   <div class="energy-ring">
+    <svg viewBox="0 0 120 120">
+     <circle class="ring-bg" cx="60" cy="60" r="50"/>
+     <circle class="ring-value" id="foodRing" cx="60" cy="60" r="50"/>
+    </svg>
+    <div class="ring-center"><strong id="ringNumber">0</strong><small>已摄入 kcal</small></div>
+   </div>
+   <div class="energy-info">
+    <div class="sub">今日剩余热量</div>
+    <div class="big"><span id="remaining">1,680</span> <small style="font-size:11px">kcal</small></div>
+    <p>合理控制饮食，保持营养均衡。</p>
+   </div>
+  </div>
+  <div class="section-head"><h2>营养素分布</h2></div>
+  <div class="stat-card">
+   <div class="nutrient"><label>蛋白质</label><div class="nutrient-track"><div class="nutrient-fill" style="background:var(--primary)" data-width="48%"></div></div><span>48%</span></div>
+   <div class="nutrient"><label>碳水</label><div class="nutrient-track"><div class="nutrient-fill" style="background:var(--orange)" data-width="65%"></div></div><span>65%</span></div>
+   <div class="nutrient"><label>脂肪</label><div class="nutrient-track"><div class="nutrient-fill" style="background:var(--secondary)" data-width="32%"></div></div><span>32%</span></div>
+  </div>
+ </div>
+
+ <div class="section-head"><h2>身体数据</h2><button class="more" onclick="showPage('body')">查看全部 →</button></div>
+ <div class="body-grid">
+  <button class="body-card" onclick="openChart('weight')">
+   <span class="sub">体重</span>
+   <div class="value">68.5 <small style="font-size:11px">kg</small></div>
+   <div class="trend">↓ 0.8 kg 本周</div>
+  </button>
+  <button class="body-card" onclick="openChart('fat')">
+   <span class="sub">体脂率</span>
+   <div class="value">18.6 <small style="font-size:11px">%</small></div>
+   <div class="trend">↓ 0.4% 本周</div>
+  </button>
+ </div>
+</main>
+
+<!-- 训练 -->
+<section id="training" class="page">
+ <div class="eyebrow">WORKOUT CENTER</div>
+ <h1>训练计划</h1>
+ <p class="sub">每一次努力，都在塑造更好的自己。</p>
+ <div class="video-card" onclick="openAction('今日全身力量训练')">
+  <div class="play-large">▶</div>
+  <div class="video-caption"><strong>今日全身力量训练</strong><p>35 MIN · 中等强度 · 6 个动作</p></div>
+ </div>
+ <div class="action-row">
+  <button class="pill active">推荐</button>
+  <button class="pill" onclick="toast('已筛选力量训练')">力量</button>
+  <button class="pill" onclick="toast('已筛选有氧训练')">有氧</button>
+  <button class="pill" onclick="toast('已筛选拉伸训练')">拉伸</button>
+ </div>
+ <div class="section-head"><h2>今日课程</h2><button class="more" onclick="openSchedule()">＋ 安排训练</button></div>
+ <div class="list-card">
+  <div class="list-item" onclick="openAction('哑铃卧推')"><div class="thumb">🏋️</div><div class="item-info"><strong>哑铃卧推</strong><small>胸部 · 4 组 · 12 次</small></div><div class="round-action">›</div></div>
+  <div class="list-item" onclick="openAction('哑铃侧平举')"><div class="thumb">💪</div><div class="item-info"><strong>哑铃侧平举</strong><small>肩部 · 3 组 · 15 次</small></div><div class="round-action">›</div></div>
+  <div class="list-item" onclick="openAction('平板支撑')"><div class="thumb">🧘</div><div class="item-info"><strong>平板支撑</strong><small>核心 · 3 组 · 45 秒</small></div><div class="round-action">›</div></div>
+ </div>
+</section>
+
+<!-- 饮食 -->
+<section id="food" class="page">
+ <div class="eyebrow">FOOD DIARY</div>
+ <h1>饮食记录</h1>
+ <p class="sub">记录每一餐，了解身体真正需要什么。</p>
+ <div class="energy-card" style="margin-top:22px">
+  <div class="energy-ring">
+   <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-value" id="foodPageRing" cx="60" cy="60" r="50"/></svg>
+   <div class="ring-center"><strong id="foodPageNumber">0</strong><small>kcal</small></div>
+  </div>
+  <div class="energy-info"><div class="sub">今日已摄入</div><div class="big" id="foodTotal">520 kcal</div><p>每日目标 2200 kcal<br>继续保持健康饮食。</p></div>
+ </div>
+ <div class="section-head"><h2>今日餐单</h2><button class="more" onclick="addMeal()">＋ 记录食物</button></div>
+ <div class="list-card" id="mealList">
+  <div class="list-item"><div class="thumb">🥚</div><div class="item-info"><strong>早餐 · 鸡蛋牛奶</strong><small>鸡蛋 2 个 · 牛奶 250ml</small></div><div class="item-right"><strong>280 kcal</strong><small>08:20</small></div></div>
+  <div class="list-item"><div class="thumb">🥗</div><div class="item-info"><strong>午餐 · 鸡胸肉沙拉</strong><small>鸡胸肉 · 蔬菜 · 玉米</small></div><div class="item-right"><strong>240 kcal</strong><small>12:30</small></div></div>
+ </div>
+ <div class="section-head"><h2>饮食小建议</h2></div>
+ <div class="stat-card"><div style="font-size:25px">🥦</div><h3 style="margin-top:10px">多摄入优质蛋白质</h3><p class="sub" style="line-height:1.8">训练日适当补充蛋白质，搭配蔬菜与复合碳水，帮助身体恢复。</p></div>
+</section>
+
+<!-- 身体 -->
+<section id="body" class="page">
+ <div class="eyebrow">BODY TRACKER</div>
+ <h1>身体数据</h1>
+ <p class="sub">用数据记录每一次进步。</p>
+ <div class="section-head"><h2>核心指标</h2><span class="sub">最近一次记录</span></div>
+ <div class="body-grid">
+  <button class="body-card" onclick="openChart('weight')"><span class="sub">体重</span><div class="value">68.5 kg</div><div class="trend">↓ 0.8 kg</div><div class="spark"><i style="height:90%"></i><i style="height:75%"></i><i style="height:80%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:45%"></i></div></button>
+  <button class="body-card" onclick="openChart('fat')"><span class="sub">体脂率</span><div class="value">18.6%</div><div class="trend">↓ 0.4%</div><div class="spark"><i style="height:95%"></i><i style="height:80%"></i><i style="height:75%"></i><i style="height:65%"></i><i style="height:55%"></i><i style="height:48%"></i></div></button>
+  <button class="body-card" onclick="openChart('muscle')"><span class="sub">肌肉量</span><div class="value">52.3 kg</div><div class="trend">↑ 0.3 kg</div></button>
+  <button class="body-card" onclick="openChart('bmi')"><span class="sub">BMI</span><div class="value">22.1</div><div class="trend">正常范围</div></button>
+ </div>
+ <div class="section-head"><h2>每周目标</h2></div>
+ <div class="stat-card"><div style="display:flex;justify-content:space-between"><strong>运动完成率</strong><strong style="color:var(--primary)">5 / 7 天</strong></div><div class="mini-track" style="height:8px"><div class="mini-fill" data-width="71%"></div></div><p class="sub">再坚持两天，就完成本周目标。</p></div>
+</section>
+
+<!-- 设置 -->
+<section id="settings" class="page">
+ <div class="eyebrow">PERSONAL CENTER</div>
+ <h1>个人设置</h1>
+ <div class="stat-card" style="margin-top:22px;display:flex;align-items:center;gap:15px">
+  <div class="avatar" style="width:55px;height:55px;font-size:25px">👤</div>
+  <div><h2>健身探索者</h2><p class="sub">坚持运动的第 28 天</p></div>
+ </div>
+ <div class="section-head"><h2>外观主题</h2><span class="sub">选择你的颜色</span></div>
+ <div class="stat-card">
+  <div class="sub">主题强调色 · 全局同步</div>
+  <div class="theme-options">
+   <button class="theme-dot selected" style="background:#a9f36b" onclick="setTheme('green',this)"></button>
+   <button class="theme-dot" style="background:#76d9d0" onclick="setTheme('cyan',this)"></button>
+   <button class="theme-dot" style="background:#a78bfa" onclick="setTheme('purple',this)"></button>
+   <button class="theme-dot" style="background:#ff9c79" onclick="setTheme('orange',this)"></button>
+   <button class="theme-dot" style="background:#ff7ba6" onclick="setTheme('pink',this)"></button>
+  </div>
+  <div class="sub">主题色会同步更新按钮、进度环、图表、导航及状态。</div>
+ </div>
+ <div class="section-head"><h2>应用设置</h2></div>
+ <div class="stat-card">
+  <div class="setting-row"><span>个人资料</span><span class="sub">›</span></div>
+  <div class="setting-row"><span>训练提醒</span><span class="sub">已开启　›</span></div>
+  <div class="setting-row"><span>数据管理</span><span class="sub">›</span></div>
+  <div class="setting-row"><span>关于 FITDAY</span><span class="sub">v1.0.0　›</span></div>
+ </div>
+</section>
+
+<nav class="bottom-nav">
+ <button class="nav-item active" data-page="home" onclick="showPage('home')"><span class="nav-icon">⌂</span>首页</button>
+ <button class="nav-item" data-page="training" onclick="showPage('training')"><span class="nav-icon">◈</span>训练</button>
+ <button class="nav-item" data-page="food" onclick="showPage('food')"><span class="nav-icon">♧</span>饮食</button>
+ <button class="nav-item" data-page="body" onclick="showPage('body')"><span class="nav-icon">◉</span>身体</button>
+ <button class="nav-item" data-page="settings" onclick="showPage('settings')"><span class="nav-icon">☻</span>我的</button>
+</nav>
+</div>
+
+<!-- 安排训练弹层 -->
+<div class="modal-layer" id="scheduleModal" onclick="backdropClose(event,'scheduleModal')">
+ <div class="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><h2>安排训练</h2><button class="close" onclick="closeSchedule()">✕</button></div>
+  <div class="sub">选择训练日期</div>
+  <div class="date-row">
+   <button class="date-box selected" onclick="selectDate(this)"><strong>21</strong>今天</button>
+   <button class="date-box" onclick="selectDate(this)"><strong>22</strong>周二</button>
+   <button class="date-box" onclick="selectDate(this)"><strong>23</strong>周三</button>
+   <button class="date-box" onclick="selectDate(this)"><strong>24</strong>周四</button>
+   <button class="date-box" onclick="selectDate(this)"><strong>25</strong>周五</button>
+  </div>
+  <div class="sub">选择训练计划</div>
+  <div style="margin-top:12px">
+   <div class="plan-option selected" onclick="selectPlan(this,'力量训练')"><div class="thumb">🏋️</div><div><strong>力量训练</strong><small>胸部 · 肩部 · 手臂 · 35分钟</small></div><span class="check">✓</span></div>
+   <div class="plan-option" onclick="selectPlan(this,'有氧燃脂')"><div class="thumb">🏃</div><div><strong>有氧燃脂</strong><small>全身有氧 · 30分钟</small></div><span class="check"></span></div>
+   <div class="plan-option" onclick="selectPlan(this,'瑜伽拉伸')"><div class="thumb">🧘</div><div><strong>瑜伽拉伸</strong><small>柔韧性 · 放松 · 20分钟</small></div><span class="check"></span></div>
+  </div>
+  <button class="sheet-submit" onclick="confirmSchedule()">确认安排训练</button>
+ </div>
+</div>
+
+<!-- 动作详情叠层 -->
+<div class="detail-layer" id="actionModal" onclick="backdropClose(event,'actionModal')">
+ <div class="detail-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><h2 id="actionTitle">动作详情</h2><button class="close" onclick="closeAction()">✕</button></div>
+  <div class="detail-visual" id="actionVisual">🏋️</div>
+  <div class="detail-meta"><span>力量训练</span><span>4 组 × 12 次</span><span>中等强度</span></div>
+  <h3>动作介绍</h3>
+  <p class="detail-desc">保持身体稳定，动作过程控制速度，注意核心收紧。训练时不要借助惯性完成动作，确保每一次动作都标准。</p>
+  <div class="step-list">
+   <div class="step">01　调整身体姿势，保持自然呼吸。</div>
+   <div class="step">02　缓慢完成动作，感受目标肌群发力。</div>
+   <div class="step">03　控制还原过程，避免突然卸力。</div>
+  </div>
+  <button class="sheet-submit" onclick="completeAction()">完成此动作 ✓</button>
+ </div>
+</div>
+
+<!-- 身体图表弹层 -->
+<div class="detail-layer" id="chartModal" onclick="backdropClose(event,'chartModal')">
+ <div class="chart-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><h2>身体数据趋势</h2><button class="close" onclick="closeChart()">✕</button></div>
+  <div class="chart-tabs">
+   <button class="chart-tab active" onclick="changeChart('weight',this)">体重</button>
+   <button class="chart-tab" onclick="changeChart('fat',this)">体脂</button>
+   <button class="chart-tab" onclick="changeChart('muscle',this)">肌肉量</button>
+  </div>
+  <div class="sub" id="chartLabel">当前体重</div>
+  <div class="big-number" id="chartValue">68.5 kg</div>
+  <div class="chart-period">过去 7 天 · 每日记录</div>
+  <svg class="chart large-chart" viewBox="0 0 340 190" preserveAspectRatio="none">
+   <defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>
+   <path class="chart-grid" d="M5 30H335 M5 75H335 M5 120H335 M5 165H335"/>
+   <path class="chart-area" id="chartArea" d=""/>
+   <path class="chart-line" id="chartPath" d=""/>
+   <circle class="chart-dot" id="chartDot" r="5" cx="0" cy="0"/>
+  </svg>
+  <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:10px"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+  <div class="stat-card" style="margin-top:20px">
+   <div class="sub">本周变化</div><h2 style="color:var(--primary);margin-top:8px" id="chartChange">↓ 0.8 kg</h2>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let selectedPlan='力量训练';
+let currentChart='weight';
+let mealCalories=520;
+let toastTimer;
+
+function toast(msg){
+ const el=$('toast');el.textContent=msg;el.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2000);
+}
+
+// 页面导航：实际显示不同页面
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(name).classList.add('active');
+ document.querySelectorAll('.nav-item').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===name);
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+ animateVisible();
+}
+
+// 训练 / 饮食胶囊交叉淡化
+function switchMode(mode){
+ const sw=$('modeSwitch');
+ if(sw.dataset.mode===mode)return;
+ sw.dataset.mode=mode;
+ document.querySelectorAll('.switch-btn').forEach((b,i)=>{
+  b.classList.toggle('selected',(mode==='training'?i===0:i===1));
+ });
+ const old=$(mode==='training'?'foodContent':'trainingContent');
+ const next=$(mode==='training'?'trainingContent':'foodContent');
+ old.style.opacity='0';
+ old.style.transform='translateY(-5px)';
+ setTimeout(()=>{
+  old.classList.remove('visible');
+  old.style.opacity='';old.style.transform='';
+  next.classList.add('visible');
+  animateNumbers(next);
+ },160);
+}
+
+// 数字滚动
+function animateNumbers(root=document){
+ root.querySelectorAll('.count').forEach(el=>{
+  if(el.dataset.done)return;
+  el.dataset.done='1';
+  const target=+el.dataset.target;
+  const start=performance.now(),duration=1100;
+  function tick(now){
+   const t=Math.min((now-start)/duration,1);
+   const eased=1-Math.pow(1-t,3);
+   el.textContent=Math.round(target*eased);
+   if(t<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+ });
+}
+
+// 进度条填充
+function animateVisible(){
+ document.querySelectorAll('.page.active .mini-fill,.page.active .nutrient-fill').forEach(el=>{
+  const w=el.dataset.width;
+  if(w){el.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.width=w))}
+ });
+ animateNumbers(document.querySelector('.page.active'));
+}
+
+// 热量环
+function updateCalories(){
+ const progress=Math.min(mealCalories/2200,1);
+ const offset=314*(1-progress);
+ ['foodRing','foodPageRing'].forEach(id=>{
+  const el=$(id);if(el)el.style.strokeDashoffset=offset;
+ });
+ ['ringNumber','foodPageNumber'].forEach(id=>{
+  const el=$(id);if(el)el.textContent=mealCalories;
+ });
+ $('remaining').textContent=Math.max(0,2200-mealCalories).toLocaleString();
+ $('foodTotal').textContent=mealCalories+' kcal';
+}
+function openSchedule(){$('scheduleModal').classList.add('open')}
+function closeSchedule(){$('scheduleModal').classList.remove('open')}
+function selectDate(el){
+ document.querySelectorAll('.date-box').forEach(x=>x.classList.remove('selected'));
+ el.classList.add('selected');
+}
+function selectPlan(el,name){
+ selectedPlan=name;
+ document.querySelectorAll('.plan-option').forEach(x=>{
+  x.classList.remove('selected');x.querySelector('.check').textContent='';
+ });
+ el.classList.add('selected');el.querySelector('.check').textContent='✓';
+}
+function confirmSchedule(){
+ const date=document.querySelector('.date-box.selected strong').textContent;
+ closeSchedule();toast('已安排：'+date+' 日 · '+selectedPlan);
+}
+
+// 动作详情叠层
+function openAction(name){
+ $('actionTitle').textContent=name;
+ const icons={'哑铃卧推':'🏋️','哑铃侧平举':'💪','平板支撑':'🧘'};
+ $('actionVisual').textContent=icons[name]||'🏋️';
+ $('actionModal').classList.add('open');
+}
+function closeAction(){$('actionModal').classList.remove('open')}
+function completeAction(){closeAction();toast('动作已完成，继续保持！')}
+
+// 放大身体图表
+const chartData={
+ weight:{label:'当前体重',value:'68.5 kg',change:'↓ 0.8 kg',
+ data:[90,82,84,67,72,53,45]},
+ fat:{label:'当前体脂率',value:'18.6%',change:'↓ 0.4%',
+ data:[92,85,80,72,68,60,52]},
+ muscle:{label:'当前肌肉量',value:'52.3 kg',change:'↑ 0.3 kg',
+ data:[45,48,51,50,58,63,70]},
+ bmi:{label:'当前 BMI',value:'22.1',change:'稳定',
+ data:[75,73,72,71,71,70,70]}
+};
+function openChart(type){
+ $('chartModal').classList.add('open');
+ changeChart(type,document.querySelector('.chart-tab'));
+}
+function closeChart(){$('chartModal').classList.remove('open')}
+function changeChart(type,btn){
+ currentChart=type;
+ document.querySelectorAll('.chart-tab').forEach(x=>x.classList.remove('active'));
+ const tab=[...document.querySelectorAll('.chart-tab')].find(x=>
+  (type==='weight'&&x.textContent==='体重')||
+  (type==='fat'&&x.textContent==='体脂')||
+  (type==='muscle'&&x.textContent==='肌肉量'));
+ if(tab)tab.classList.add('active');
+ const d=chartData[type];
+ $('chartLabel').textContent=d.label;
+ $('chartValue').textContent=d.value;
+ $('chartChange').textContent=d.change;
+ const points=d.data.map((v,i)=>`${10+i*53},${165-v*1.35}`);
+ const path='M'+points.join(' L');
+ $('chartPath').setAttribute('d',path);
+ $('chartArea').setAttribute('d',path+' L328,180 L10,180 Z');
+ const last=points[6].split(',');
+ $('chartDot').setAttribute('cx',last[0]);
+ $('chartDot').setAttribute('cy',last[1]);
+}
+
+// 全局主题联动
+const themes={
+ green:['#a9f36b','169,243,107'],
+ cyan:['#76d9d0','118,217,208'],
+ purple:['#a78bfa','167,139,250'],
+ orange:['#ff9c79','255,156,121'],
+ pink:['#ff7ba6','255,123,166']
+};
+function setTheme(name,el){
+ const [color,rgb]=themes[name];
+ document.documentElement.style.setProperty('--primary',color);
+ document.documentElement.style.setProperty('--primary-rgb',rgb);
+ document.querySelectorAll('.theme-dot').forEach(x=>x.classList.remove('selected'));
+ el.classList.add('selected');
+ toast('主题颜色已更新');
+}
+
+// 添加饮食记录
+function addMeal(){
+ const names=['香蕉','鸡胸肉','燕麦牛奶','水煮蛋','牛油果'];
+ const icons=['🍌','🍗','🥛','🥚','🥑'];
+ const calories=[105,165,190,78,160];
+ const index=Math.floor(Math.random()*names.length);
+ const time=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+ const item=document.createElement('div');
+ item.className='list-item';
+ item.innerHTML=`<div class="thumb">${icons[index]}</div>
+ <div class="item-info"><strong>加餐 · ${names[index]}</strong>
+ <small>新增饮食记录</small></div>
+ <div class="item-right"><strong>${calories[index]} kcal</strong>
+ <small>${time}</small></div>`;
+ $('mealList').appendChild(item);
+ mealCalories+=calories[index];
+ updateCalories();
+ toast('已记录 '+names[index]+'，+'+calories[index]+' kcal');
+}
+
+function backdropClose(event,id){
+ if(event.target.id===id){
+  if(id==='scheduleModal')closeSchedule();
+  if(id==='actionModal')closeAction();
+  if(id==='chartModal')closeChart();
+ }
+}
+
+// 初始化
+updateCalories();
+animateVisible();
+setTimeout(()=>{
+ document.querySelectorAll('.page.active .mini-fill,.page.active .nutrient-fill')
+ .forEach(el=>el.style.width=el.dataset.width||'0');
+},150);
+</script>
+</body>
+</html>
