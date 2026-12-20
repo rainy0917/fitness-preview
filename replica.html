@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>卡路里</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f3e9e9;color:#1E2432}
+.app{max-width:430px;margin:0 auto;background:#FFF5F6;min-height:100vh;position:relative;padding:12px 16px 90px}
+.page{display:none}.page.on{display:block}
+.hdr{height:44px;display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:24px;font-weight:800}
+.avatar{width:36px;height:36px;border-radius:50%;background:#1E2432;color:#fff;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.dates{display:flex;gap:8px;margin:12px 0 16px;overflow-x:auto;padding-bottom:2px}
+.day{flex:0 0 48px;width:48px;height:64px;border-radius:16px;background:#fff;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.day .w{font-size:11px;color:#999}.day .d{font-size:16px;font-weight:600}
+.day.sel{background:#1E2432}.day.sel .w,.day.sel .d{color:#fff}
+.day.today .w{color:#FF9500;font-size:10px;font-weight:700}
+.card{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);padding:20px;margin-bottom:16px}
+.cal-top{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:110px;height:110px;flex:0 0 110px}
+.ring svg{transform:rotate(-90deg)}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-c small{font-size:12px;color:#999}.ring-c b{font-size:24px;font-weight:800}
+.cal-side{display:flex;flex-direction:column;gap:12px}
+.cal-side div b{font-size:20px;font-weight:800;display:block}
+.cal-side div span{font-size:12px;color:#999}
+.divider{height:1px;background:#F0F0F0;margin:16px 0}
+.macros{display:flex;gap:12px}
+.macro{flex:1}.macro .t{font-size:11px;color:#666;margin-bottom:2px}
+.macro .v{font-size:12px;font-weight:700;margin-bottom:6px}
+.bar{height:4px;border-radius:2px;background:#F2F2F7;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;transition:width .4s}
+.meal{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);padding:16px;margin-bottom:12px}
+.meal-h{display:flex;align-items:center;gap:8px}
+.meal-h .ic{font-size:20px}.meal-h b{font-size:16px;font-weight:800}
+.meal-h .kcal{font-size:13px;color:#999}
+.rec{margin-left:auto;height:28px;padding:0 14px;border-radius:14px;border:1px solid #1E2432;background:#fff;font-size:12px;cursor:pointer;position:relative}
+.rec:after{content:"";position:absolute;inset:-8px}
+.food{display:flex;align-items:center;gap:10px;margin-top:12px}
+.thumb{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex:0 0 36px}
+.food .n{font-size:14px;flex:1}.food .k{font-size:13px;color:#999}
+.fab{position:fixed;right:max(16px,calc(50% - 215px + 16px));bottom:76px;width:56px;height:56px;border-radius:50%;background:#1E2432;color:#fff;border:0;font-size:28px;cursor:pointer;box-shadow:0 6px 20px rgba(30,36,50,.3);z-index:20}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;height:60px;background:#fff;border-top:.5px solid #E5E5EA;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#999;font-size:10px}
+.tab .ti{font-size:22px;line-height:1}
+.tab.sel{color:#1E2432;font-weight:700}
+.sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:30}
+.sheet-mask.on{display:block}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-radius:22px 22px 0 0;padding:20px 16px 28px;z-index:31;display:none;max-height:82vh;overflow:auto}
+.sheet.on{display:block}
+.sheet h2{font-size:18px;font-weight:800;margin-bottom:14px}
+.entries{display:flex;gap:12px;margin-bottom:16px}
+.entry{flex:1;background:#FFF5F6;border:0;border-radius:16px;padding:16px 0;cursor:pointer;font-size:13px;font-weight:600}
+.entry .ei{font-size:26px;display:block;margin-bottom:6px}
+.search{width:100%;height:42px;border:0;border-radius:12px;background:#F2F2F7;padding:0 14px;font-size:14px;margin-bottom:10px}
+.flist .food{cursor:pointer;padding:6px 0}
+.chart-t{font-size:15px;font-weight:800;margin-bottom:4px}
+.big{font-size:26px;font-weight:800}.big small{font-size:12px;color:#999;font-weight:400}
+.recipe{display:flex;gap:12px;align-items:center}
+.recipe .thumb{width:56px;height:56px;flex-basis:56px;border-radius:14px;font-size:22px}
+.recipe b{font-size:15px}.recipe p{font-size:12px;color:#999;margin-top:3px}
+.set-row{display:flex;align-items:center;padding:15px 0;border-bottom:1px solid #F0F0F0;font-size:15px}
+.set-row span{margin-left:auto;color:#999;font-size:13px}
+.switch{width:48px;height:28px;border-radius:14px;background:#E5E5EA;border:0;position:relative;cursor:pointer;margin-left:auto}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#4CD964}.switch.on:after{left:23px}
+body.large .app{font-size:18px}body.large .meal-h b{font-size:19px}body.large .food .n{font-size:17px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:#1E2432;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;display:none;z-index:40}
+</style></head><body>
+<div class="app">
+<section class="page on" id="p-cal">
+ <div class="hdr"><h1>卡路里</h1><button class="avatar" id="avatar" onclick="switchMember()">晨</button></div>
+ <div class="dates" id="dates"></div>
+ <div class="card">
+  <div class="cal-top">
+   <div class="ring"><svg width="110" height="110"><circle cx="55" cy="55" r="50" fill="none" stroke="#F2F2F7" stroke-width="10"/><circle id="ringBar" cx="55" cy="55" r="50" fill="none" stroke="#1E2432" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg>
+   <div class="ring-c"><small>剩余</small><b id="remain">0</b></div></div>
+   <div class="cal-side"><div><b id="eaten">0</b><span>已摄入</span></div><div><b id="burned">340</b><span>已消耗</span></div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="macros" id="macros"></div>
+ </div>
+ <div id="meals"></div>
+</section>
+<section class="page" id="p-recipe"><div class="hdr"><h1>食谱</h1></div><div id="recipes"></div></section>
+<section class="page" id="p-insight"><div class="hdr"><h1>洞察</h1></div><div id="insights"></div></section>
+<section class="page" id="p-set"><div class="hdr"><h1>设置</h1></div>
+ <div class="card">
+  <div class="set-row">当前成员<span id="setMember">晨雨 · 增肌</span></div>
+  <div class="set-row">每日目标<span id="setGoal">2600 千卡</span></div>
+  <div class="set-row">大字模式<button class="switch" id="largeSw" onclick="toggleLarge(this)"></button></div>
+  <div class="set-row">记录提醒<span>每餐后</span></div>
+  <div class="set-row" style="border:0">关于<span>复刻演示版 v1</span></div>
+ </div></section>
+</div>
+<button class="fab" onclick="openSheet('午餐')">+</button>
+<nav class="tabs">
+ <button class="tab sel" onclick="go('cal',this)"><span class="ti">🍆</span>卡路里</button>
+ <button class="tab" onclick="go('recipe',this)"><span class="ti">🥗</span>食谱</button>
+ <button class="tab" onclick="go('insight',this)"><span class="ti">📈</span>洞察</button>
+ <button class="tab" onclick="go('set',this)"><span class="ti">⚙️</span>设置</button>
+</nav>
+<div class="sheet-mask" id="mask" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+ <h2 id="sheetTitle">记录午餐</h2>
+ <div class="entries">
+  <button class="entry" onclick="toast('拍照识别：演示版请从下方选食物')"><span class="ei">📷</span>拍照识别</button>
+  <button class="entry" onclick="document.getElementById('q').focus()"><span class="ei">⌨️</span>文字输入</button>
+  <button class="entry" onclick="toast('条码扫描：演示版请从下方选食物')"><span class="ei">🔍</span>条码扫描</button>
+ </div>
+ <input class="search" id="q" placeholder="搜索食物，如 米饭 / 鸡蛋" oninput="renderFoods()">
+ <div class="flist" id="flist"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var MEMBERS=[
+ {name:"晨雨",initial:"晨",goal:2600,burned:340,mt:{p:115,c:395,f:76},meals:{"早餐":[],"午餐":[{"n":"牛排餐","k":655,"p":56.7,"c":25.5,"f":38.6,"col":"#e07b24"}],"晚餐":[],"零食":[]}},
+ {name:"妈妈",initial:"妈",goal:1600,burned:180,mt:{p:75,c:200,f:53},meals:{"早餐":[{"n":"小米粥","k":180,"p":4,"c":32,"f":2,"col":"#FFCC00"}],"午餐":[],"晚餐":[],"零食":[]}}
+];
+var FOODS=[
+ {n:"米饭 1碗",k:232,p:4.3,c:51,f:.6,col:"#FF9500"},{n:"鸡蛋 1个",k:86,p:6.3,c:1.3,f:6.2,col:"#FFCC00"},
+ {n:"鸡胸肉 100g",k:133,p:24.6,c:2.5,f:1.9,col:"#4CD964"},{n:"牛奶 250ml",k:162,p:7.5,c:12,f:9,col:"#7ab8e6"},
+ {n:"全麦面包 2片",k:210,p:8,c:36,f:3,col:"#c98a4b"},{n:"香蕉 1根",k:105,p:1.3,c:27,f:.3,col:"#e6c93c"},
+ {n:"红烧排骨 1份",k:420,p:28,c:12,f:29,col:"#d95f4b"},{n:"清炒时蔬",k:90,p:3,c:8,f:5,col:"#4CD964"},
+ {n:"燕麦拿铁",k:150,p:4,c:18,f:6,col:"#a98a6d"},{n:"牛肉面",k:560,p:30,c:72,f:16,col:"#e07b24"}
+];
+var MEAL_ICON={"早餐":"🍳","午餐":"🍱","晚餐":"🍲","零食":"🍪"};
+var MEAL_GOAL={"早餐":.25,"午餐":.35,"晚餐":.3,"零食":.1};
+var mi=0,curMeal="午餐",selDay=0;
+function M(){return MEMBERS[mi]}
+function totals(){var t={k:0,p:0,c:0,f:0};for(var m in M().meals)M().meals[m].forEach(function(x){t.k+=x.k;t.p+=x.p;t.c+=x.c;t.f+=x.f});return t}
+function render(){
+ var t=totals(),m=M(),remain=m.goal-t.k+m.burned;
+ document.getElementById("remain").textContent=Math.round(remain);
+ document.getElementById("eaten").textContent=Math.round(t.k);
+ document.getElementById("burned").textContent=m.burned;
+ document.getElementById("avatar").textContent=m.initial;
+ document.getElementById("setMember").textContent=m.name+(mi==0?" · 增肌":" · 减脂");
+ document.getElementById("setGoal").textContent=m.goal+" 千卡";
+ var frac=Math.min(1,t.k/m.goal);
+ document.getElementById("ringBar").style.strokeDashoffset=314*(1-frac);
+ var defs=[["蛋白质",t.p,m.mt.p,"#4CD964"],["碳水化合物",t.c,m.mt.c,"#FF9500"],["脂肪",t.f,m.mt.f,"#FFCC00"]];
+ document.getElementById("macros").innerHTML=defs.map(function(d){
+  return '<div class="macro"><div class="t">'+d[0]+'</div><div class="v">'+d[1].toFixed(1)+"/"+d[2]+"克</div>"+
+  '<div class="bar"><i style="width:'+Math.min(100,d[1]/d[2]*100)+"%;background:"+d[3]+'"></i></div></div>'}).join("");
+ document.getElementById("meals").innerHTML=Object.keys(MEAL_ICON).map(function(name){
+  var items=m.meals[name],sum=items.reduce(function(s,x){return s+x.k},0);
+  var rows=items.map(function(x){return '<div class="food"><div class="thumb" style="background:'+x.col+'">'+x.n[0]+'</div><div class="n">'+x.n+'</div><div class="k">'+x.k+" 千卡</div></div>"}).join("");
+  return '<div class="meal"><div class="meal-h"><span class="ic">'+MEAL_ICON[name]+"</span><b>"+name+'</b><span class="kcal">'+sum+" / "+Math.round(m.goal*MEAL_GOAL[name])+' 千卡</span><button class="rec" onclick="openSheet(\''+name+'\')">记录</button></div>'+rows+"</div>"}).join("");
+ renderDates();
+}
+function renderDates(){
+ var now=new Date(),wk=["日","一","二","三","四","五","六"],html="";
+ for(var i=-3;i<=3;i++){var d=new Date(now);d.setDate(now.getDate()+i);
+  html+='<button class="day'+(i===selDay?" sel":"")+(i===0?" today":"")+'" onclick="selDay='+i+';render()"><span class="w">'+(i===0?"今天":"周"+wk[d.getDay()])+'</span><span class="d">'+d.getDate()+"</span></button>"}
+ document.getElementById("dates").innerHTML=html;
+}
+function go(id,el){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on")});
+ document.getElementById("p-"+id).classList.add("on");
+ document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("sel")});el.classList.add("sel");
+ document.querySelector(".fab").style.display=id==="cal"?"block":"none"}
+function openSheet(meal){curMeal=meal;document.getElementById("sheetTitle").textContent="记录"+meal;
+ document.getElementById("mask").classList.add("on");document.getElementById("sheet").classList.add("on");renderFoods()}
+function closeSheet(){document.getElementById("mask").classList.remove("on");document.getElementById("sheet").classList.remove("on")}
+function renderFoods(){var q=document.getElementById("q").value;
+ document.getElementById("flist").innerHTML=FOODS.filter(function(f){return !q||f.n.indexOf(q)>-1}).map(function(f,i){
+  return '<div class="food" onclick="addFood('+FOODS.indexOf(f)+')"><div class="thumb" style="background:'+f.col+'">'+f.n[0]+'</div><div class="n">'+f.n+'<div style="font-size:11px;color:#999">蛋白 '+f.p+"g · 碳水 "+f.c+"g · 脂肪 "+f.f+'g</div></div><div class="k">'+f.k+" 千卡</div></div>"}).join("")||'<p style="color:#999;font-size:13px;padding:12px 0">没找到，换个关键词试试</p>'}
+function addFood(i){M().meals[curMeal].push(FOODS[i]);closeSheet();render();toast("已加入"+curMeal+"："+FOODS[i].n)}
+function switchMember(){mi=1-mi;render();toast("已切换到"+M().name)}
+function toggleLarge(el){el.classList.toggle("on");document.body.classList.toggle("large")}
+var toastTimer;
+function toast(s){var t=document.getElementById("toast");t.textContent=s;t.style.display="block";
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},2200)}
+function bars(data,color,unit){var max=Math.max.apply(null,data.map(function(d){return d[1]}));
+ return '<svg width="100%" height="120" viewBox="0 0 340 120">'+data.map(function(d,i){
+  var h=d[1]/max*84,x=14+i*47;return '<rect x="'+x+'" y="'+(96-h)+'" width="26" height="'+h+'" rx="6" fill="'+color+'"/>'+
+  '<text x="'+(x+13)+'" y="'+(90-h)+'" font-size="10" fill="#666" text-anchor="middle">'+d[1]+"</text>"+
+  '<text x="'+(x+13)+'" y="112" font-size="10" fill="#999" text-anchor="middle">'+d[0]+"</text>"}).join("")+"</svg>"}
+function line(data){var min=61,max=64,pts=data.map(function(v,i){return (14+i*52)+","+(96-(v-min)/(max-min)*84)}).join(" ");
+ return '<svg width="100%" height="120" viewBox="0 0 340 120"><polyline points="'+pts+'" fill="none" stroke="#4CD964" stroke-width="3" stroke-linecap="round"/>'+
+ data.map(function(v,i){var x=14+i*52,y=96-(v-min)/(max-min)*84;
+  return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#4CD964"/><text x="'+x+'" y="'+(y-10)+'" font-size="10" fill="#666" text-anchor="middle">'+v+"</text>"}).join("")+"</svg>"}
+document.getElementById("insights").innerHTML=
+ '<div class="card"><div class="chart-t">体重（过去 7 周）</div><div class="big">+1.4 <small>公斤 · 累计增重</small></div>'+line([61,61.3,61.6,61.9,62.1,62.2,62.4])+"</div>"+
+ '<div class="card"><div class="chart-t">已摄入（过去 7 天）</div>'+bars([["一",2450],["二",2680],["三",2310],["四",2740],["五",2590],["六",2880],["日",655]],"#1E2432")+"</div>"+
+ '<div class="card"><div class="chart-t">已消耗（过去 7 天）</div>'+bars([["一",320],["二",410],["三",280],["四",450],["五",360],["六",520],["日",340]],"#FF9500")+"</div>";
+document.getElementById("recipes").innerHTML=[
+ ["高蛋白增肌早餐","鸡蛋 · 牛奶 · 全麦面包 · 香蕉","约 620 千卡","#4CD964","蛋"],
+ ["家常午餐组合","米饭 · 红烧排骨 · 清炒时蔬","约 740 千卡","#FF9500","饭"],
+ ["轻食晚餐","鸡胸肉 · 时蔬 · 小米粥","约 480 千卡","#FFCC00","轻"],
+ ["加餐补碳水","燕麦拿铁 · 香蕉 · 面包","约 465 千卡","#7ab8e6","加"]
+].map(function(r){return '<div class="card recipe"><div class="thumb" style="background:'+r[3]+'">'+r[4]+'</div><div><b>'+r[0]+"</b><p>"+r[1]+"</p><p>"+r[2]+"</p></div></div>"}).join("");
+render();
+</script></body></html>
