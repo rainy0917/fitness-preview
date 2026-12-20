@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>燃练 · 健身课程</title>
+<style>
+/* 深色课程应用: 布局与组件 */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0c10;--card:#151922;--card2:#1b212e;--line:#262e3f;--txt:#f4f6fa;--mut:#98a2b5;--lime:#c9f16f;--lime-d:#18240a}
+body{background:#050608;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:radial-gradient(130% 42% at 85% -6%,#26331a 0%,transparent 55%),radial-gradient(110% 38% at -10% 12%,#1c2340 0%,transparent 52%),var(--bg);padding:20px 18px 34px;position:relative;overflow-x:hidden}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--lime-d);font-weight:900;font-size:19px;transform:rotate(-6deg)}
+.logo h1{font-size:20px;letter-spacing:2px}
+.logo small{display:block;color:var(--mut);font-size:10px;letter-spacing:3px;margin-top:2px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c6cff,#38d6c4);display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid #2c3548}
+.greet{margin:22px 0 4px;font-size:25px;font-weight:900;line-height:1.25}
+.greet em{font-style:normal;color:var(--lime)}
+.sub{color:var(--mut);font-size:13px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:13px 12px}
+.stat b{font-size:20px;display:block}
+.stat b i{font-style:normal;color:var(--lime);font-size:12px;margin-left:2px}
+.stat span{color:var(--mut);font-size:11px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 12px}
+.sec h2{font-size:17px}
+.sec span{color:var(--mut);font-size:12px}
+/* 分类横滑 */
+.chips{display:flex;gap:9px;overflow-x:auto;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s;font-family:inherit}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--lime);color:var(--lime-d);border-color:var(--lime);box-shadow:0 6px 20px rgba(201,241,111,.28)}
+/* 课程卡 */
+.list{display:flex;flex-direction:column;gap:14px;min-height:300px}
+.list.fading{opacity:0;transform:translateY(8px)}
+.list{transition:opacity .22s ease,transform .22s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;display:flex;gap:14px;cursor:pointer;animation:rise .5s cubic-bezier(.22,1,.36,1) both;transition:transform .18s,border-color .18s;text-align:left;width:100%;color:inherit;font-family:inherit}
+.card:active{transform:scale(.98)}
+.card:hover{border-color:#3a465f}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.thumb{flex:0 0 92px;height:112px;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 80% 0%,rgba(255,255,255,.35),transparent 55%)}
+.thumb .ico{position:absolute;top:10px;left:12px;font-size:30px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));z-index:1}
+.thumb .dur{position:relative;z-index:1;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);color:#fff;font-size:10px;font-weight:700;padding:4px 8px;border-radius:99px}
+.body{flex:1;min-width:0;display:flex;flex-direction:column}
+.tags{display:flex;gap:6px;align-items:center}
+.tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(201,241,111,.14);color:var(--lime)}
+.tag.lv{background:rgba(255,255,255,.07);color:var(--mut)}
+.fav{margin-left:auto;background:none;border:none;color:#5b657a;font-size:17px;cursor:pointer;line-height:1;padding:2px}
+.fav.on{color:#ff6b81}
+.card h3{font-size:16px;margin:8px 0 4px;line-height:1.35}
+.meta{color:var(--mut);font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+.meta b{color:#ffc95c;font-weight:700}
+.prog{margin-top:auto;padding-top:12px}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:6px}
+.prog-row b{color:var(--txt)}
+.bar{height:7px;border-radius:99px;background:#242c3d;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fd94e,var(--lime));width:0;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.bar.done i{background:linear-gradient(90deg,#38d6c4,#7c6cff)}
+.empty{text-align:center;color:var(--mut);padding:56px 0;font-size:14px;line-height:2}
+.empty div{font-size:38px}
+/* 详情弹层 */
+.mask{position:fixed;inset:0;background:rgba(3,4,6,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:430px;max-height:92dvh;overflow-y:auto;background:#12161f;border:1px solid var(--line);border-bottom:none;border-radius:28px 28px 0 0;transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.22,1,.36,1);z-index:41;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.show{transform:translate(-50%,0)}
+.cover{height:190px;position:relative;display:flex;align-items:flex-end;padding:20px}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,12,16,.88))}
+.cover .big-ico{position:absolute;top:34px;right:24px;font-size:76px;opacity:.9;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.cover-in{position:relative;z-index:1}
+.cover-in h2{font-size:24px;line-height:1.3;margin-top:8px}
+.close{position:absolute;top:14px;left:14px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer;backdrop-filter:blur(4px)}
+.sheet-body{padding:18px 20px 30px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.fact{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:11px 4px}
+.fact b{display:block;font-size:15px}
+.fact span{color:var(--mut);font-size:10px}
+.desc{color:#c3cad8;font-size:13.5px;line-height:1.75;margin:16px 0}
+.sheet-body h4{font-size:15px;margin:18px 0 10px}
+.lesson{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #1e2534;font-size:13.5px}
+.lesson:last-of-type{border-bottom:none}
+.tick{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#232b3d;color:var(--mut);font-weight:800}
+.lesson.done .tick{background:var(--lime);color:var(--lime-d)}
+.lesson.done .lname{color:var(--mut)}
+.lesson .lt{margin-left:auto;color:var(--mut);font-size:12px}
+.cta{position:sticky;bottom:0;padding:14px 0 4px;background:linear-gradient(180deg,transparent,#12161f 38%)}
+.cta button{width:100%;border:none;background:var(--lime);color:var(--lime-d);font-size:16px;font-weight:900;padding:16px;border-radius:18px;cursor:pointer;font-family:inherit;transition:transform .15s,opacity .2s;box-shadow:0 10px 26px rgba(201,241,111,.25)}
+.cta button:active{transform:scale(.98)}
+.cta button:disabled{opacity:.45;box-shadow:none}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#f4f6fa;color:#12161f;font-size:13px;font-weight:800;padding:12px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.22,1,.36,1);z-index:60;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:#4c5569;font-size:11px;margin-top:26px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main class="phone">
+  <header class="top">
+    <div class="logo"><div class="mark">燃</div><div><h1>燃练</h1><small>BURN FIT</small></div></div>
+    <div class="avatar">晨</div>
+  </header>
+
+  <p class="greet">晚上好，晨雨<br>今天练点<em>什么？</em></p>
+  <p class="sub">已连续训练 6 天 · 本周目标还差 2 节课，选一节接着练。</p>
+
+  <section class="stats" aria-label="本周概览">
+    <div class="stat"><b id="stDone">0<i>节</i></b><span>已完成课程</span></div>
+    <div class="stat"><b id="stMin">0<i>分钟</i></b><span>累计训练</span></div>
+    <div class="stat"><b id="stKcal">0<i>千卡</i></b><span>累计消耗</span></div>
+  </section>
+
+  <div class="sec"><h2>全部课程</h2><span id="count"></span></div>
+  <nav class="chips" id="chips" aria-label="课程分类"></nav>
+  <section class="list" id="list" aria-live="polite"></section>
+
+  <p class="foot">燃练 BURN FIT · 演示数据</p>
+</main>
+
+<div class="mask" id="mask"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="课程详情"></section>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var CATS = ["全部", "力量", "有氧", "核心", "瑜伽", "拉伸", "搏击"];
+var COURSES = [
+  {id:1, title:"哑铃全身力量 · 增肌入门", cat:"力量", level:"初级", mins:32, kcal:210, total:12, done:9, coach:"阿凯", rating:4.9, icon:"🏋️", grad:"linear-gradient(150deg,#f59e0b,#ef4444)", desc:"一对哑铃练遍全身大肌群：深蹲、推举、划船轮换编排，动作有慢速示范与呼吸提示，适合想增肌又怕受伤的新手。", lessons:["热身与关节激活","深蹲与硬拉基础","推举与卧推","划船与背部发力","弓步与臀腿强化","全身循环收尾"]},
+  {id:2, title:"燃脂间歇 HIIT · 20 分钟暴汗", cat:"有氧", level:"中级", mins:20, kcal:260, total:10, done:10, coach:"Mia", rating:4.8, icon:"🔥", grad:"linear-gradient(150deg,#ff5f6d,#ffc371)", desc:"40 秒冲刺 + 20 秒休息的经典间歇结构，无器械、无跳跃低冲击版可选，在家也能把心率拉满。", lessons:["动态热身","开合跳间歇","深蹲跳冲刺","登山跑","波比进阶","拉伸放松"]},
+  {id:3, title:"核心雕刻 · 腹肌与腰腹稳定", cat:"核心", level:"初级", mins:18, kcal:120, total:8, done:3, coach:"小鹿", rating:4.7, icon:"🎯", grad:"linear-gradient(150deg,#38d6c4,#2f80ed)", desc:"不靠卷腹堆数量：死虫、平板变式与抗旋转训练，先把深层核心练稳，再逐步加难度，腰不酸、腹有感。", lessons:["呼吸与骨盆中立","死虫式入门","平板支撑变式","侧桥与抗旋转","卷腹进阶组合","核心收尾拉伸"]},
+  {id:4, title:"晨间瑜伽 · 唤醒全身", cat:"瑜伽", level:"初级", mins:25, kcal:90, total:14, done:6, coach:"苏苏", rating:4.9, icon:"🧘", grad:"linear-gradient(150deg,#a78bfa,#ec4899)", desc:"从呼吸开始的晨间流动：猫牛、拜日式与站立平衡，25 分钟把僵了一夜的身体慢慢打开。", lessons:["呼吸调息","猫牛与脊柱流动","拜日式 A","站立平衡序列","髋部打开","摊尸式放松"]},
+  {id:5, title:"深层拉伸 · 肩颈与髋部释放", cat:"拉伸", level:"初级", mins:22, kcal:70, total:9, done:2, coach:"苏苏", rating:4.8, icon:"🌿", grad:"linear-gradient(150deg,#34d399,#0ea5e9)", desc:"久坐人群的救星：针对肩颈、胸椎与髋屈肌的静态拉伸，每个动作停留 45 秒，练完像卸了包袱。", lessons:["颈部侧拉伸","胸椎打开","肩袖放松","髋屈肌拉伸","腘绳肌链","全身整合放松"]},
+  {id:6, title:"拳击燃脂 · 空击组合训练", cat:"搏击", level:"中级", mins:30, kcal:320, total:11, done:4, coach:"老周", rating:4.8, icon:"🥊", grad:"linear-gradient(150deg,#6366f1,#d946ef)", desc:"直拳、摆拳、勾拳与步法组合，跟随节拍空击出拳，解压又燃脂，全程无对手、无器械。", lessons:["站架与步法","直拳组合","摆拳与勾拳","闪躲反击","三分钟回合战","冷却拉伸"]},
+  {id:7, title:"臀腿力量 · 深蹲专项进阶", cat:"力量", level:"高级", mins:40, kcal:300, total:10, done:1, coach:"阿凯", rating:4.9, icon:"🦵", grad:"linear-gradient(150deg,#f97316,#b91c1c)", desc:"围绕深蹲的专项周期：暂停蹲、箱式蹲与单腿辅助，帮你突破平台期，附重量选择指南。", lessons:["髋踝活动度","暂停深蹲","箱式深蹲","保加利亚分腿蹲","罗马尼亚硬拉","臀腿拉伸"]},
+  {id:8, title:"低冲击有氧 · 膝盖友好", cat:"有氧", level:"初级", mins:28, kcal:180, total:12, done:7, coach:"Mia", rating:4.7, icon:"🚶", grad:"linear-gradient(150deg,#22c55e,#84cc16)", desc:"全程双脚不离地：踏步、侧移与手臂组合把心率稳在燃脂区，大体重与膝盖敏感人群也能放心跟。", lessons:["原地踏步热身","侧移步组合","手臂燃脂操","低冲击间歇","平衡与协调","舒缓收尾"]},
+  {id:9, title:"普拉提核心床 · 垫上版", cat:"核心", level:"中级", mins:35, kcal:160, total:10, done:0, coach:"小鹿", rating:4.8, icon:"🌀", grad:"linear-gradient(150deg,#06b6d4,#6366f1)", desc:"把核心床的经典动作搬到垫上：百次拍打、单腿伸展与脊柱卷动，练的是控制，不是蛮力。", lessons:["中立位与呼吸","百次拍打","单腿伸展","脊柱卷动","侧卧抬腿","全身整合"]},
+  {id:10, title:"睡前阴瑜伽 · 深度放松", cat:"瑜伽", level:"初级", mins:30, kcal:60, total:8, done:5, coach:"苏苏", rating:5.0, icon:"🌙", grad:"linear-gradient(150deg,#334155,#7c3aed)", desc:"每个体式停留 3–5 分钟的阴瑜伽序列，配合呼吸引导，适合睡前放下手机、放空大脑。", lessons:["仰卧呼吸","蝴蝶式","睡天鹅式","扭转放松","靠墙倒箭式","瑜伽休息术"]},
+  {id:11, title:"泰拳体能 · 膝肘组合", cat:"搏击", level:"高级", mins:38, kcal:380, total:9, done:0, coach:"老周", rating:4.7, icon:"⚡", grad:"linear-gradient(150deg,#eab308,#ea580c)", desc:"膝撞、肘击与扫踢的泰拳体能课，回合制编排强度拉满，练完请准备好毛巾和水。", lessons:["泰式热身","膝撞技术","肘击组合","扫踢步法","回合体能战","拉伸恢复"]},
+  {id:12, title:"全身筋膜放松 · 泡沫轴", cat:"拉伸", level:"初级", mins:20, kcal:55, total:7, done:7, coach:"Mia", rating:4.6, icon:"🫧", grad:"linear-gradient(150deg,#2dd4bf,#2563eb)", desc:"用泡沫轴逐段滚压小腿、大腿、臀部与背部，训练后恢复或久坐日都适用，附痛点停留技巧。", lessons:["小腿滚压","大腿前后侧","臀部与梨状肌","背部与胸椎","腋下与肩胛","呼吸收尾"]}
+];
+
+var state = { cat: "全部", favs: {}, openId: null };
+var chipsEl = document.getElementById("chips");
+var listEl = document.getElementById("list");
+var maskEl = document.getElementById("mask");
+var sheetEl = document.getElementById("sheet");
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+
+function pct(c) { return c.total ? Math.round(c.done / c.total * 100) : 0; }
+function byId(id) { for (var i = 0; i < COURSES.length; i++) if (COURSES[i].id === id) return COURSES[i]; return null; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function renderChips() {
+  chipsEl.innerHTML = CATS.map(function (cat) {
+    var n = cat === "全部" ? COURSES.length : COURSES.filter(function (c) { return c.cat === cat; }).length;
+    return '<button class="chip' + (state.cat === cat ? " on" : "") + '" data-cat="' + cat + '">' + cat + " · " + n + "</button>";
+  }).join("");
+}
+
+function cardHtml(c, i) {
+  var p = pct(c), doneAll = c.done >= c.total;
+  return '<button class="card" data-id="' + c.id + '" style="animation-delay:' + (i * 60) + 'ms" aria-label="' + esc(c.title) + '">'
+    + '<span class="thumb" style="background:' + c.grad + '"><span class="ico">' + c.icon + '</span><span class="dur">⏱ ' + c.mins + ' 分钟</span></span>'
+    + '<span class="body">'
+    + '<span class="tags"><span class="tag">' + c.cat + '</span><span class="tag lv">' + c.level + '</span>'
+    + '<span class="fav' + (state.favs[c.id] ? " on" : "") + '" data-fav="' + c.id + '" role="button" aria-label="收藏">' + (state.favs[c.id] ? "♥" : "♡") + '</span></span>'
+    + "<h3>" + esc(c.title) + "</h3>"
+    + '<span class="meta"><span>教练 ' + c.coach + '</span><span><b>★ ' + c.rating.toFixed(1) + '</b></span><span>' + c.kcal + ' 千卡</span></span>'
+    + '<span class="prog"><span class="prog-row"><span>' + (doneAll ? "已全部练完 🎉" : c.done === 0 ? "还没开始" : "已练 " + c.done + " / " + c.total + " 节") + '</span><b>' + p + '%</b></span>'
+    + '<span class="bar' + (doneAll ? " done" : "") + '"><i data-w="' + p + '"></i></span></span>'
+    + "</span></button>";
+}
+
+function renderList(animate) {
+  var items = COURSES.filter(function (c) { return state.cat === "全部" || c.cat === state.cat; });
+  document.getElementById("count").textContent = items.length + " 节课程";
+  listEl.innerHTML = items.length
+    ? items.map(cardHtml).join("")
+    : '<div class="empty"><div>🫥</div>这个分类暂时没有课程</div>';
+  requestAnimationFrame(function () {
+    var bars = listEl.querySelectorAll(".bar i");
+    for (var i = 0; i < bars.length; i++) bars[i].style.width = bars[i].getAttribute("data-w") + "%";
+  });
+  renderStats();
+}
+
+function renderStats() {
+  var done = 0, mins = 0, kcal = 0;
+  COURSES.forEach(function (c) {
+    done += c.done;
+    mins += Math.round(c.mins * c.done / c.total);
+    kcal += Math.round(c.kcal * c.done / c.total);
+  });
+  document.getElementById("stDone").innerHTML = done + "<i>节</i>";
+  document.getElementById("stMin").innerHTML = mins + "<i>分钟</i>";
+  document.getElementById("stKcal").innerHTML = kcal + "<i>千卡</i>";
+}
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+}
+
+function openSheet(id) {
+  var c = byId(id);
+  if (!c) return;
+  state.openId = id;
+  var p = pct(c), doneAll = c.done >= c.total;
+  var lessons = c.lessons.map(function (name, i) {
+    var per = Math.max(1, Math.round(c.total / c.lessons.length));
+    var finished = c.done >= Math.min(c.total, (i + 1) * per) || doneAll;
+    return '<div class="lesson' + (finished ? " done" : "") + '"><span class="tick">' + (finished ? "✓" : (i + 1)) + '</span><span class="lname">' + esc(name) + '</span><span class="lt">' + Math.round(c.mins / c.lessons.length) + ' 分钟</span></div>';
+  }).join("");
+  sheetEl.innerHTML =
+    '<div class="cover" style="background:' + c.grad + '">'
+    + '<button class="close" id="closeBtn" aria-label="关闭">✕</button>'
+    + '<span class="big-ico">' + c.icon + '</span>'
+    + '<div class="cover-in"><span class="tag">' + c.cat + " · " + c.level + '</span><h2>' + esc(c.title) + "</h2></div></div>"
+    + '<div class="sheet-body">'
+    + '<div class="facts">'
+    + '<div class="fact"><b>' + c.mins + ' 分钟</b><span>单节时长</span></div>'
+    + '<div class="fact"><b>' + c.kcal + ' 千卡</b><span>预计消耗</span></div>'
+    + '<div class="fact"><b>★ ' + c.rating.toFixed(1) + '</b><span>学员评分</span></div>'
+    + '<div class="fact"><b>' + c.coach + '</b><span>授课教练</span></div></div>'
+    + '<p class="desc">' + esc(c.desc) + "</p>"
+    + '<div class="prog-row"><span>学习进度 · 已练 ' + c.done + " / " + c.total + ' 节</span><b>' + p + '%</b></div>'
+    + '<div class="bar' + (doneAll ? " done" : "") + '" style="height:9px"><i id="sheetBar" data-w="' + p + '"></i></div>'
+    + "<h4>课程目录</h4>" + lessons
+    + '<div class="cta"><button id="ctaBtn"' + (doneAll ? " disabled" : "") + ">"
+    + (doneAll ? "已全部练完 🎉" : c.done === 0 ? "开始第一节课 ▶" : "继续上课 · 第 " + (c.done + 1) + " 节 ▶")
+    + "</button></div></div>";
+  maskEl.classList.add("show");
+  sheetEl.classList.add("show");
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(function () {
+    var bar = document.getElementById("sheetBar");
+    if (bar) bar.style.width = bar.getAttribute("data-w") + "%";
+  });
+  document.getElementById("closeBtn").addEventListener("click", closeSheet);
+  var cta = document.getElementById("ctaBtn");
+  if (cta && !doneAll) cta.addEventListener("click", function () { finishLesson(c.id); });
+}
+
+function closeSheet() {
+  state.openId = null;
+  maskEl.classList.remove("show");
+  sheetEl.classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function finishLesson(id) {
+  var c = byId(id);
+  if (!c || c.done >= c.total) return;
+  c.done += 1;
+  renderList(false);
+  openSheet(id);
+  toast(c.done >= c.total ? "🎉 《" + c.title + "》全部练完！" : "✅ 第 " + c.done + " 节完成，进度 " + pct(c) + "%");
+}
+
+chipsEl.addEventListener("click", function (e) {
+  var btn = e.target.closest(".chip");
+  if (!btn || btn.getAttribute("data-cat") === state.cat) return;
+  state.cat = btn.getAttribute("data-cat");
+  renderChips();
+  btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  listEl.classList.add("fading");
+  setTimeout(function () {
+    renderList(true);
+    listEl.classList.remove("fading");
+  }, 220);
+});
+
+listEl.addEventListener("click", function (e) {
+  var fav = e.target.closest("[data-fav]");
+  if (fav) {
+    e.stopPropagation();
+    var fid = +fav.getAttribute("data-fav");
+    state.favs[fid] = !state.favs[fid];
+    fav.classList.toggle("on", !!state.favs[fid]);
+    fav.textContent = state.favs[fid] ? "♥" : "♡";
+    toast(state.favs[fid] ? "♥ 已收藏这节课" : "已取消收藏");
+    return;
+  }
+  var card = e.target.closest(".card");
+  if (card) openSheet(+card.getAttribute("data-id"));
+});
+
+maskEl.addEventListener("click", closeSheet);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+renderChips();
+renderList(true);
+</script>
+</body>
+</html>
