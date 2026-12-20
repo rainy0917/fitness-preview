@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FOIL · 冲浪水翼</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#050505}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#050505;color:#fff;min-height:100dvh}
+  .phone{max-width:430px;margin:0 auto;min-height:100dvh;background:radial-gradient(120% 55% at 85% -5%,rgba(255,107,0,.32),transparent 55%),radial-gradient(90% 40% at -10% 30%,rgba(255,140,26,.12),transparent 60%),#0a0a0a;padding:22px 20px 34px;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:flex-start}
+  .brand{font-size:13px;font-weight:900;letter-spacing:.34em}
+  .brand b{color:#ff6b00}
+  .sub{margin-top:6px;font-size:12px;color:#9a9a9a;letter-spacing:.12em}
+  .gps{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#ffb37a;border:1px solid rgba(255,107,0,.45);border-radius:999px;padding:7px 11px;background:rgba(255,107,0,.08)}
+  .gps i{width:8px;height:8px;border-radius:50%;background:#ff6b00;box-shadow:0 0 0 0 rgba(255,107,0,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,107,0,0)}100%{box-shadow:0 0 0 0 rgba(255,107,0,0)}}
+  .status{margin-top:26px;display:flex;align-items:center;gap:10px}
+  .status .dot{width:10px;height:10px;border-radius:50%;background:#555;transition:.3s}
+  .status.live .dot{background:#ff6b00;box-shadow:0 0 14px #ff6b00}
+  .status span{font-size:13px;font-weight:800;letter-spacing:.28em;color:#cfcfcf}
+  .status em{margin-left:auto;font-style:normal;font-size:12px;color:#8a8a8a;letter-spacing:.08em}
+  .speed{margin-top:8px;text-align:left}
+  .speed .num{font-size:118px;line-height:.95;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff 30%,#ffb37a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .speed .unit{display:flex;align-items:baseline;gap:12px;margin-top:2px}
+  .speed .unit b{color:#ff6b00;font-size:17px;letter-spacing:.22em}
+  .speed .unit span{color:#8a8a8a;font-size:12px;letter-spacing:.18em}
+  .bar{height:6px;border-radius:99px;background:#222;margin-top:16px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff6b00,#ffb347);transition:width .25s ease}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:16px 18px}
+  .card label{font-size:11px;font-weight:800;letter-spacing:.26em;color:#9a9a9a}
+  .card .v{margin-top:8px;font-size:40px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+  .card .v small{font-size:14px;color:#ff8c1a;font-weight:800;margin-left:4px;letter-spacing:.1em}
+  .card .hint{margin-top:7px;font-size:11px;color:#777}
+  .map{margin-top:12px;background:linear-gradient(160deg,#141414,#0d0d0d);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:16px 16px 10px;overflow:hidden}
+  .map-head{display:flex;justify-content:space-between;align-items:center}
+  .map-head b{font-size:12px;letter-spacing:.26em}
+  .map-head span{font-size:11px;color:#8a8a8a;letter-spacing:.1em}
+  .map svg{width:100%;height:auto;display:block;margin-top:6px}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;text-align:center}
+  .mini div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 4px}
+  .mini b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+  .mini b em{font-style:normal;color:#ff8c1a;font-size:11px}
+  .mini span{display:block;margin-top:4px;font-size:10px;letter-spacing:.22em;color:#8a8a8a}
+  .controls{margin-top:auto;padding-top:24px;display:flex;gap:12px;align-items:stretch}
+  .main-btn{flex:1;border:0;cursor:pointer;border-radius:999px;padding:21px 0;font-size:19px;font-weight:900;letter-spacing:.34em;text-indent:.34em;color:#140a02;background:linear-gradient(135deg,#ff8c1a,#ff6b00);box-shadow:0 14px 34px rgba(255,107,0,.38);transition:.25s;font-family:inherit}
+  .main-btn:active{transform:scale(.975)}
+  .main-btn.pause{color:#fff;background:#1c1c1c;box-shadow:inset 0 0 0 2px #ff6b00,0 10px 26px rgba(0,0,0,.5)}
+  .reset{width:64px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfcfcf;font-size:12px;font-weight:800;letter-spacing:.14em;cursor:pointer;font-family:inherit}
+  .reset:active{transform:scale(.96)}
+  footer{margin-top:16px;text-align:center;font-size:11px;color:#666;letter-spacing:.18em}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div>
+      <div class="brand">FOIL<b>.</b>SURF</div>
+      <div class="sub">冲浪水翼 · 今日海况 浪高 0.8m</div>
+    </div>
+    <div class="gps"><i></i>GPS 已锁定</div>
+  </header>
+
+  <div class="status" id="statusBox">
+    <div class="dot"></div><span id="statusText">准备出发</span><em>三亚 · 后海湾</em>
+  </div>
+
+  <section class="speed">
+    <div class="num" id="speedNum">0.0</div>
+    <div class="unit"><b>KM/H</b><span>当前速度 · CURRENT SPEED</span></div>
+    <div class="bar"><i id="speedBar"></i></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <label>距离 DISTANCE</label>
+      <div class="v"><span id="distNum">0.00</span><small>KM</small></div>
+      <div class="hint" id="distHint">目标 1.00 km</div>
+    </div>
+    <div class="card">
+      <label>时长 DURATION</label>
+      <div class="v" id="timeNum">00:00</div>
+      <div class="hint">滑行计时</div>
+    </div>
+  </section>
+
+  <section class="map">
+    <div class="map-head"><b>轨迹 TRACK</b><span id="trackPct">已完成 0%</span></div>
+    <svg viewBox="0 0 360 210" role="img" aria-label="滑行轨迹地图占位">
+      <defs>
+        <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#191919"/><stop offset="1" stop-color="#101010"/>
+        </linearGradient>
+        <linearGradient id="route" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff6b00"/><stop offset="1" stop-color="#ffb347"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="360" height="210" rx="16" fill="url(#sea)"/>
+      <g stroke="rgba(255,255,255,.055)" stroke-width="1">
+        <path d="M0 52H360M0 105H360M0 158H360M72 0V210M144 0V210M216 0V210M288 0V210"/>
+      </g>
+      <path d="M0 178 C70 160 105 196 175 184 C245 172 285 198 360 182 L360 210 L0 210 Z" fill="rgba(255,107,0,.10)"/>
+      <path d="M0 178 C70 160 105 196 175 184 C245 172 285 198 360 182" fill="none" stroke="rgba(255,140,26,.45)" stroke-width="1.6" stroke-dasharray="5 6"/>
+      <text x="14" y="200" fill="#8a8a8a" font-size="10" letter-spacing="3">海岸线 SHORE</text>
+      <path id="routeGhost" d="M34 168 C78 118 62 82 112 74 C162 66 168 118 214 104 C258 90 252 44 326 38" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>
+      <path id="routeLine" d="M34 168 C78 118 62 82 112 74 C162 66 168 118 214 104 C258 90 252 44 326 38" fill="none" stroke="url(#route)" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="34" cy="168" r="6" fill="#0a0a0a" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="326" cy="38" r="6" fill="#0a0a0a" stroke="#ff8c1a" stroke-width="2.5"/>
+      <circle id="riderPulse" cx="34" cy="168" r="10" fill="rgba(255,107,0,.22)"/>
+      <circle id="rider" cx="34" cy="168" r="6.5" fill="#ff6b00" stroke="#fff" stroke-width="2.5"/>
+      <text x="24" y="192" fill="#cfcfcf" font-size="10" letter-spacing="2">起点</text>
+      <text x="306" y="24" fill="#ffb37a" font-size="10" letter-spacing="2">终点</text>
+    </svg>
+  </section>
+
+  <section class="mini">
+    <div><b><span id="maxSpeed">0.0</span> <em>km/h</em></b><span>最高速度</span></div>
+    <div><b><span id="avgSpeed">0.0</span> <em>km/h</em></b><span>平均速度</span></div>
+    <div><b><span id="waveCount">0</span> <em>道</em></b><span>抓浪</span></div>
+  </section>
+
+  <div class="controls">
+    <button class="main-btn" id="mainBtn" type="button">开始滑行</button>
+    <button class="reset" id="resetBtn" type="button">重置</button>
+  </div>
+  <footer>FOIL SESSION · 演示数据</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var btn=document.getElementById("mainBtn");
+  var resetBtn=document.getElementById("resetBtn");
+  var speedNum=document.getElementById("speedNum");
+  var speedBar=document.getElementById("speedBar");
+  var distNum=document.getElementById("distNum");
+  var distHint=document.getElementById("distHint");
+  var timeNum=document.getElementById("timeNum");
+  var statusBox=document.getElementById("statusBox");
+  var statusText=document.getElementById("statusText");
+  var trackPct=document.getElementById("trackPct");
+  var maxSpeedEl=document.getElementById("maxSpeed");
+  var avgSpeedEl=document.getElementById("avgSpeed");
+  var waveEl=document.getElementById("waveCount");
+  var route=document.getElementById("routeLine");
+  var rider=document.getElementById("rider");
+  var pulse=document.getElementById("riderPulse");
+  var routeLen=route.getTotalLength();
+
+  var running=false, started=false;
+  var elapsed=0, lastTs=null, rafId=null;
+  var speed=0, distance=0, maxSpeed=0, waves=0, lastWaveAt=0;
+
+  route.style.strokeDasharray=routeLen;
+  route.style.strokeDashoffset=routeLen;
+
+  function pad(n){return (n<10?"0":"")+n;}
+  function fmtTime(sec){
+    var m=Math.floor(sec/60), s=Math.floor(sec%60);
+    return pad(m)+":"+pad(s);
+  }
+  function render(){
+    speedNum.textContent=speed.toFixed(1);
+    speedBar.style.width=Math.min(100,speed/45*100)+"%";
+    distNum.textContent=distance.toFixed(2);
+    distHint.textContent="目标 1.00 km · 已达 "+Math.min(100,Math.round(distance/1*100))+"%";
+    timeNum.textContent=fmtTime(elapsed);
+    maxSpeedEl.textContent=maxSpeed.toFixed(1);
+    avgSpeedEl.textContent=(elapsed>1?distance/(elapsed/3600):0).toFixed(1);
+    waveEl.textContent=waves;
+    var frac=Math.min(1,distance/1);
+    route.style.strokeDashoffset=routeLen*(1-frac);
+    var pt=route.getPointAtLength(routeLen*frac);
+    rider.setAttribute("cx",pt.x); rider.setAttribute("cy",pt.y);
+    pulse.setAttribute("cx",pt.x); pulse.setAttribute("cy",pt.y);
+    pulse.setAttribute("r",running?10+3*Math.sin(elapsed*4):10);
+    trackPct.textContent="已完成 "+Math.round(frac*100)+"%";
+  }
+  function tick(ts){
+    if(!running){return;}
+    if(lastTs===null){lastTs=ts;}
+    var dt=Math.min(0.1,(ts-lastTs)/1000);
+    lastTs=ts;
+    elapsed+=dt;
+    var target=24+9*Math.sin(elapsed*0.55)+5*Math.sin(elapsed*1.7+1.3)+(Math.random()-0.5)*3.2;
+    target=Math.max(8,Math.min(42,target));
+    speed+=(target-speed)*Math.min(1,dt*1.6);
+    distance+=speed/3600*dt;
+    if(speed>maxSpeed){maxSpeed=speed;}
+    if(elapsed-lastWaveAt>14 && speed>27){waves++;lastWaveAt=elapsed;}
+    render();
+    rafId=requestAnimationFrame(tick);
+  }
+  function setRunning(on){
+    running=on;
+    if(on){
+      started=true; lastTs=null;
+      btn.textContent="暂停";
+      btn.classList.add("pause");
+      statusBox.classList.add("live");
+      statusText.textContent="滑行中";
+      rafId=requestAnimationFrame(tick);
+    }else{
+      btn.textContent=started?"继续滑行":"开始滑行";
+      btn.classList.remove("pause");
+      statusBox.classList.remove("live");
+      statusText.textContent=started?"已暂停":"准备出发";
+      if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+      speed=0; render();
+    }
+  }
+  btn.addEventListener("click",function(){setRunning(!running);});
+  resetBtn.addEventListener("click",function(){
+    if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+    running=false; started=false;
+    elapsed=0; speed=0; distance=0; maxSpeed=0; waves=0; lastWaveAt=0; lastTs=null;
+    btn.textContent="开始滑行"; btn.classList.remove("pause");
+    statusBox.classList.remove("live"); statusText.textContent="准备出发";
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
