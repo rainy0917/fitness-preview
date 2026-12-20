@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康饮食App - UI还原 & 记餐联动单文件版</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #121212; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+    
+    /* 手机外壳容器 */
+    .phone-frame {
+        width: 390px;
+        height: 844px;
+        background: linear-gradient(135deg, #e0f9cc 0%, #b4ee93 100%);
+        border-radius: 44px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.6);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        border: 8px solid #333;
+    }
+
+    /* 顶部状态栏 */
+    .status-bar {
+        height: 44px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 24px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #2c4a1d;
+        flex-shrink: 0;
+    }
+
+    /* 内容滚动区 */
+    .app-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 16px 80px 16px;
+        scroll-behavior: smooth;
+    }
+    .app-content::-webkit-scrollbar { display: none; }
+
+    /* 页面隐藏/显示切换 */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* 底部导航栏 */
+    .tab-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        flex-shrink: 0;
+        z-index: 100;
+    }
+    .tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #8c8c8c;
+        font-size: 11px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .tab-item.active { color: #2e8b57; font-weight: bold; }
+    .tab-item svg { width: 22px; height: 22px; margin-bottom: 3px; fill: currentColor; }
+
+    /* 通用组件 */
+    .card {
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 20px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #51df79 0%, #2fb754 100%);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 14px;
+        border-radius: 24px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(47, 183, 84, 0.3);
+    }
+    .header-title { font-size: 20px; font-weight: bold; color: #1a3c10; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;}
+
+    /* 页面1：体重饮食首页 */
+    .weight-circle {
+        width: 180px;
+        height: 180px;
+        border: 12px solid #e1f5d6;
+        border-top-color: #38b056;
+        border-radius: 50%;
+        margin: 10px auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+    .weight-val { font-size: 32px; font-weight: 800; color: #1a3c10; }
+    
+    .nutri-header { display: flex; background: #e8f5e9; border-radius: 20px; padding: 4px; margin-bottom: 12px; }
+    .nutri-tab { flex: 1; text-align: center; padding: 8px; border-radius: 16px; font-size: 14px; font-weight: bold; cursor: pointer; color: #555; }
+    .nutri-tab.active { background: #fff; color: #2e8b57; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+
+    .meal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .meal-box { background: #f4faef; border-radius: 12px; padding: 10px 4px; text-align: center; }
+    .meal-box span { font-size: 12px; color: #666; display: block; }
+    .meal-box strong { font-size: 13px; color: #2e8b57; }
+
+    /* 页面2：轻断食页面 */
+    .timer-display {
+        font-size: 40px;
+        font-weight: 800;
+        color: #1a3c10;
+        text-align: center;
+        margin: 15px 0;
+        letter-spacing: 2px;
+    }
+    .plan-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f1faed 100%);
+        border: 1px solid #d5ecd0;
+    }
+
+    /* 页面3：热门食谱 */
+    .recipe-cat { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .recipe-cat::-webkit-scrollbar { display: none; }
+    .cat-tag { background: #d4edcd; padding: 6px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; color: #2c5e1a; font-weight: bold; cursor: pointer; }
+    .cat-tag.active { background: #38b056; color: white; }
+    
+    .food-item { display: flex; align-items: center; margin-bottom: 10px; background: #fff; padding: 8px; border-radius: 12px; }
+    .food-item img { width: 45px; height: 45px; border-radius: 8px; background: #ddd; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666;}
+    
+    /* 页面4：食物盲盒 */
+    .blind-box-container { text-align: center; padding: 20px 0; }
+    .mystery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .mystery-item { background: #fff3cd; border: 2px dashed #ffc107; border-radius: 12px; height: 80px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #856404; font-size: 14px; }
+    
+    /* 页面5：个人中心 */
+    .user-profile-header { display: flex; align-items: center; margin-bottom: 16px; }
+    .avatar { width: 60px; height: 60px; border-radius: 50%; background: #38b056; color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; margin-right: 12px; }
+    .data-row { display: flex; justify-content: space-around; text-align: center; margin-top: 10px; }
+    .data-val { font-size: 18px; font-weight: bold; color: #1a3c10; }
+
+    /* 弹窗样式 */
+    .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 200; }
+    .modal-content { background: white; width: 85%; border-radius: 24px; padding: 24px; text-align: center; animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <span>9:41</span>
+        <span>􀛨 􀙇 􀆨 100%</span>
+    </div>
+
+    <!-- 主体内容区 -->
+    <div class="app-content">
+
+        <!-- 页面 1：体重饮食 (tab-0) -->
+        <div id="page-weight" class="page active">
+            <div class="nutri-header">
+                <div class="nutri-tab active" onclick="switchNutriSub(0)">饮食</div>
+                <div class="nutri-tab" onclick="switchNutriSub(1)">运动</div>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <div class="weight-circle">
+                    <span style="font-size:12px; color:#555;">当前体重</span>
+                    <div class="weight-val" id="display-weight">56<span style="font-size:14px">KG</span></div>
+                    <span style="font-size:11px; color:#38b056;">BMI: 19.9 标准</span>
+                </div>
+                <div style="display: flex; justify-content: space-around; margin-top: 15px; font-size: 13px;">
+                    <div>初始体重: <b>65kg</b></div>
+                    <div>目标体重: <b>50kg</b></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="header-title" style="font-size: 16px;">
+                    <span>今日营养摄入</span>
+                    <span style="font-size: 12px; color: #38b056;" onclick="openAddMealModal()">+ 记一餐</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <span style="font-size: 12px; color:#666;">饮食摄入</span>
+                        <div style="font-size: 18px; font-weight: bold; color: #2e8b57;" id="total-kcal">418 千卡</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 12px; color:#666;">今日还可以吃</span>
+                        <div style="font-size: 18px; font-weight: bold; color: #e67e22;" id="left-kcal">1221 千卡</div>
+                    </div>
+                </div>
+                <div class="meal-grid">
+                    <div class="meal-box"><span>早餐</span><strong id="meal-breakfast">134.0</strong></div>
+                    <div class="meal-box"><span>午餐</span><strong id="meal-lunch">334.0</strong></div>
+                    <div class="meal-box"><span>晚餐</span><strong id="meal-dinner">0</strong></div>
+                    <div class="meal-box"><span>加餐</span><strong id="meal-snack">0</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面 2：轻断食 (tab-1) -->
+        <div id="page-fasting" class="page">
+            <div class="header-title">轻断食计划</div>
+            <div class="card" style="text-align: center;">
+                <span style="background: #e8f5e9; color: #2e8b57; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">🔥 断食中...</span>
+                <div class="timer-display" id="fasting-timer">0:23:45</div>
+                <p style="font-size: 12px; color: #666; margin-bottom: 15px;">为了您的健康生活，定制专属断食方案</p>
+                <button class="btn-primary" style="background: #e74c3c; box-shadow: 0 4px 12px rgba(231,76,60,0.3);" onclick="alert('已为您提前结束断食')">提前结束断食</button>
+            </div>
+            <div class="card plan-card">
+                <div style="font-weight: bold; color: #1a3c10; margin-bottom: 6px;">13-11断食法</div>
+                <p style="font-size: 12px; color: #555; line-height: 1.5;">13-11断食法是一种温和的间歇性饮食方式，适合想要尝试轻断食的人群！</p>
+            </div>
+        </div>
+
+        <!-- 页面 3：热门食谱 (tab-2) -->
+        <div id="page-recipes" class="page">
+            <div class="header-title">卫健委食谱专区</div>
+            <div class="recipe-cat">
+                <div class="cat-tag active">秋季食谱</div>
+                <div class="cat-tag">春季食谱</div>
+                <div class="cat-tag">夏季食谱</div>
+                <div class="cat-tag">冬季食谱</div>
+            </div>
+            <div class="card">
+                <div style="font-weight: bold; color: #2c5e1a; margin-bottom: 10px;">华东地区膳食食谱</div>
+                <div class="food-item">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23d4edcd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='12' fill='%2338b056'>鸡蛋</text></svg>">
+                    <div style="flex:1;"><div style="font-size:14px; font-weight:bold;">水煮蛋</div><div style="font-size:11px; color:#666;">100克 400千卡</div></div>
+                </div>
+                <div class="food-item">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23d4edcd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='12' fill='%2338b056'>三明治</text></svg>">
+                    <div style="flex:1;"><div style="font-size:14px; font-weight:bold;">全麦三明治</div><div style="font-size:11px; color:#666;">150克 367千卡</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面 4：食物盲盒 (tab-3) -->
+        <div id="page-blindbox" class="page">
+            <div class="header-title" style="justify-content: center;">🎁 食物盲盒 🎁</div>
+            <div class="blind-box-container">
+                <p style="font-size: 14px; color: #1a3c10; font-weight: bold; margin-bottom: 15px;">今天吃什么呀？</p>
+                <div class="mystery-grid">
+                    <div class="mystery-item">? 开盲盒</div>
+                    <div class="mystery-item">? 开盲盒</div>
+                    <div class="mystery-item">? 开盲盒</div>
+                </div>
+                <button class="btn-primary" onclick="openBlindBox()">开启盲盒抽食谱</button>
+            </div>
+        </div>
+
+        <!-- 页面 5：个人中心 (tab-4) -->
+        <div id="page-profile" class="page">
+            <div class="user-profile-header">
+                <div class="avatar">七</div>
+                <div>
+                    <div style="font-size: 16px; font-weight: bold; color: #1a3c10;">七七的减脂日记</div>
+                    <div style="font-size: 12px; color: #38b056; margin-top: 2px;">体重管理会员VIP 👑</div>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight: bold; margin-bottom: 10px; color: #1a3c10;">个人数据</div>
+                <div class="data-row">
+                    <div><span style="font-size:11px;color:#666">身高</span><div class="data-val">170cm</div></div>
+                    <div><span style="font-size:11px;color:#666">体重</span><div class="data-val" id="profile-weight">56kg</div></div>
+                    <div><span style="font-size:11px;color:#666">年龄</span><div class="data-val">24岁</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <div style="font-weight: bold; margin-bottom: 10px; color: #1a3c10;">断食数据</div>
+                <div class="data-row">
+                    <div><span style="font-size:11px;color:#666">累计断食</span><div class="data-val">45次</div></div>
+                    <div><span style="font-size:11px;color:#666">连续断食</span><div class="data-val">4天</div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部导航栏 (真实切换逻辑) -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab(0)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            体重
+        </div>
+        <div class="tab-item" onclick="switchTab(1)">
+            <svg viewBox="0 0 24 24"><path d="M11 9h2V6h3V4H8v5h3zm-3 9h8c1.1 0 2-.9 2-2V8H6v8c0 1.1.9 2 2 2zm12-12h-2V3H6v3H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
+            轻断食
+        </div>
+        <div class="tab-item" onclick="switchTab(2)">
+            <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+            热门食谱
+        </div>
+        <div class="tab-item" onclick="switchTab(3)">
+            <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.93.54-2.5 1.35L12 4.5l-.55-.65C10.93 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.1 0-1.99.9-1.99 2L2 19c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.33 8.67 11.5 12 8l3.33 3.5L17 10.33 14.92 8H20v6z"/></svg>
+            食物盲盒
+        </div>
+        <div class="tab-item" onclick="switchTab(4)">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            我的
+        </div>
+    </div>
+
+    <!-- 记餐联动弹窗 -->
+    <div class="modal" id="modal-add-meal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px; color: #1a3c10;">记录一餐</h3>
+            <select id="meal-type-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 10px;">
+                <option value="breakfast">早餐 (+200千卡)</option>
+                <option value="lunch">午餐 (+500千卡)</option>
+                <option value="dinner">晚餐 (+400千卡)</option>
+                <option value="snack">加餐 (+150千卡)</option>
+            </select>
+            <button class="btn-primary" onclick="confirmAddMeal()">确认添加</button>
+            <button style="background:none; border:none; color:#666; margin-top:10px; cursor:pointer;" onclick="closeAddMealModal()">取消</button>
+        </div>
+    </div>
+
+    <!-- 盲盒开奖弹窗 -->
+    <div class="modal" id="modal-blind-result">
+        <div class="modal-content">
+            <h3 style="color: #e67e22; margin-bottom: 10px;">✨ 恭喜获得专属食谱 ✨</h3>
+            <div style="background: #f4faef; padding: 15px; border-radius: 12px; margin: 15px 0;">
+                <div style="font-size: 18px; font-weight: bold; color: #2e8b57;" id="blind-food-name">香煎牛排</div>
+                <div style="font-size: 12px; color: #666; margin-top: 5px;" id="blind-food-kcal">1234 千卡</div>
+            </div>
+            <button class="btn-primary" onclick="closeBlindModal()">就它了，加入今日餐饮</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 状态数据中心（全页面联动）
+    const appData = {
+        currentTab: 0,
+        weight: 56,
+        totalKcal: 418,
+        leftKcal: 1221,
+        meals: {
+            breakfast: 134.0,
+            lunch: 334.0,
+            dinner: 0,
+            snack: 0
+        }
+    };
+
+    // 页面真切换逻辑
+    function switchTab(index) {
+        appData.currentTab = index;
+        const pages = document.querySelectorAll('.page');
+        const tabs = document.querySelectorAll('.tab-item');
+        
+        pages.forEach((p, idx) => {
+            if (idx === index) {
+                p.classList.add('active');
+            } else {
+                p.classList.remove('active');
+            }
+        });
+
+        tabs.forEach((t, idx) => {
+            if (idx === index) {
+                t.classList.add('active');
+            } else {
+                t.classList.remove('active');
+            }
+        });
+    }
+
+    function switchNutriSub(idx) {
+        const tabs = document.querySelectorAll('.nutri-tab');
+        tabs.forEach((t, i) => {
+            if(i === idx) t.classList.add('active');
+            else t.classList.remove('active');
+        });
+    }
+
+    // 记餐联动逻辑
+    function openAddMealModal() {
+        document.getElementById('modal-add-meal').style.display = 'flex';
+    }
+    function closeAddMealModal() {
+        document.getElementById('modal-add-meal').style.display = 'none';
+    }
+
+    function confirmAddMeal() {
+        const select = document.getElementById('meal-type-select');
+        const type = select.value;
+        let addVal = 200;
+        if(type === 'lunch') addVal = 500;
+        if(type === 'dinner') addVal = 400;
+        if(type === 'snack') addVal = 150;
+
+        // 更新数据
+        appData.meals[type] += addVal;
+        appData.totalKcal += addVal;
+        appData.leftKcal = Math.max(0, appData.leftKcal - addVal);
+
+        // 刷新DOM
+        document.getElementById('total-kcal').innerText = appData.totalKcal + ' 千卡';
+        document.getElementById('left-kcal').innerText = appData.leftKcal + ' 千卡';
+        document.getElementById('meal-' + type).innerText = appData.meals[type].toFixed(1);
+
+        closeAddMealModal();
+    }
+
+    // 盲盒联动逻辑
+    const blindFoods = [
+        {name: '轻脂牛油果沙拉', kcal: 320},
+        {name: '香煎黑椒牛排', kcal: 650},
+        {name: '水煮虾仁全麦面', kcal: 410},
+        {name: '日式照烧鸡胸肉', kcal: 480}
+    ];
+
+    function openBlindBox() {
+        const randomFood = blindFoods[Math.floor(Math.random() * blindFoods.length)];
+        document.getElementById('blind-food-name').innerText = randomFood.name;
+        document.getElementById('blind-food-kcal').innerText = randomFood.kcal + ' 千卡';
+        document.getElementById('modal-blind-result').style.display = 'flex';
+    }
+
+    function closeBlindModal() {
+        appData.totalKcal += 450;
+        appData.leftKcal = Math.max(0, appData.leftKcal - 450);
+        appData.meals.lunch += 450;
+
+        document.getElementById('total-kcal').innerText = appData.totalKcal + ' 千卡';
+        document.getElementById('left-kcal').innerText = appData.leftKcal + ' 千卡';
+        document.getElementById('meal-lunch').innerText = appData.meals.lunch.toFixed(1);
+
+        document.getElementById('modal-blind-result').style.display = 'none';
+        switchTab(0); // 联动切回体重饮食首页查看数据更新
+    }
+</script>
+
+</body>
+</html>
