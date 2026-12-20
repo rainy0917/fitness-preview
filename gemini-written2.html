@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitPulse 健身饮食</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+        .hide { display: none !important; }
+        /* 隐藏滚动条但保留功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen bg-slate-950">
+
+    <!-- 手机外框容器 (最大宽度430px) -->
+    <div class="w-full max-w-[430px] h-[100vh] sm:h-[850px] bg-slate-900 sm:rounded-[40px] shadow-2xl flex flex-col relative overflow-hidden border border-slate-800">
+
+        <!-- 顶部状态栏占位 -->
+        <div class="w-full h-11 bg-slate-900/80 backdrop-blur z-40 flex justify-between items-center px-6 pt-2 shrink-0">
+            <span class="text-xs font-bold text-slate-400">9:41</span>
+            <div class="flex items-center space-x-2 text-xs text-slate-400">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-full text-emerald-400"></i>
+            </div>
+        </div>
+
+        <!-- 内容滚动区 -->
+        <div id="app-content" class="flex-1 overflow-y-auto no-scrollbar pb-28 pt-2 px-4 relative">
+
+            <!-- 1. 首页视图 -->
+            <section id="view-home" class="space-y-5">
+                <!-- 顶部问候与通知 -->
+                <div class="flex justify-between items-center px-1">
+                    <div>
+                        <p class="text-xs text-slate-400">下午好，坚持自律 ⚡️</p>
+                        <h1 class="text-xl font-black tracking-wide text-white">Alex 的健身舱</h1>
+                    </div>
+                    <button onclick="handleNotification()" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 relative active:scale-95 transition">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full"></span>
+                    </button>
+                </div>
+
+                <!-- 黑大卡步数 + 绿色徽标 -->
+                <div class="bg-black border border-slate-800 rounded-3xl p-6 relative overflow-hidden shadow-lg">
+                    <!-- 背景微光 -->
+                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-widest">今日实时步数</span>
+                            <div class="flex items-baseline space-x-2 mt-1">
+                                <h2 id="step-num" class="text-4xl font-black text-white tracking-tight">8,420</h2>
+                                <span class="text-xs text-slate-400">/ 10,000 步</span>
+                            </div>
+                        </div>
+                        <!-- 绿色徽标: 周/月联动开关 -->
+                        <button id="badge-toggle" onclick="togglePeriod()" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 px-3 py-1.5 rounded-full text-xs font-bold flex items-center space-x-1.5 active:scale-95 transition shadow-sm">
+                            <i id="badge-icon" class="fa-solid fa-calendar-week"></i>
+                            <span id="badge-text">周视图 (7天)</span>
+                        </button>
+                    </div>
+
+                    <!-- 动态图表区 (柱图 vs 环形图切换) -->
+                    <div class="mt-6 pt-4 border-t border-slate-900/80">
+                        <!-- 周视图：柱状图 -->
+                        <div id="chart-week" class="flex justify-between items-end h-24 pt-2">
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-10"></div><span class="text-[10px] text-slate-500">一</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-14"></div><span class="text-[10px] text-slate-500">二</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-8"></div><span class="text-[10px] text-slate-500">三</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-16"></div><span class="text-[10px] text-slate-500">四</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-emerald-500 rounded-t h-20 shadow-[0_0_12px_rgba(16,185,129,0.4)]"></div><span class="text-[10px] text-emerald-400 font-bold">今天</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-12"></div><span class="text-[10px] text-slate-500">六</span></div>
+                            <div class="flex flex-col items-center space-y-1.5 flex-1"><div class="w-3 bg-slate-800 rounded-t h-6"></div><span class="text-[10px] text-slate-500">日</span></div>
+                        </div>
+
+                        <!-- 月视图：环形进度模拟 (默认隐藏) -->
+                        <div id="chart-month" class="hide flex items-center justify-around h-24">
+                            <div class="relative w-20 h-20 flex items-center justify-center">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    <path class="text-emerald-500" stroke-dasharray="78, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                </svg>
+                                <div class="absolute text-center">
+                                    <span class="text-xs font-black text-white">78%</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1 text-right">
+                                <p class="text-xs text-slate-400">本月达标天数</p>
+                                <p class="text-lg font-black text-emerald-400">24 / 30 天</p>
+                                <p class="text-[10px] text-slate-500">击败了 89% 的同城用户</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 联动计划卡片 -->
+                <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div id="plan-icon-box" class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                        </div>
+                        <div>
+                            <h4 id="plan-title" class="text-sm font-bold text-white">当前模式：周燃脂冲刺</h4>
+                            <p id="plan-desc" class="text-xs text-slate-400">已完成 5 天，还剩 2 天达成目标</p>
+                        </div>
+                    </div>
+                    <button onclick="quickAction()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded-lg text-slate-200 active:scale-95 transition">详情</button>
+                </div>
+
+                <!-- 快捷入口网格 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchTab('diet')" class="bg-slate-800/40 border border-slate-800/80 p-4 rounded-2xl active:scale-98 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-utensils text-sm"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">今日饮食</h3>
+                        <p class="text-xs text-slate-400 mt-0.5"><span id="home-cal-val">1420</span> / 2200 kcal</p>
+                    </div>
+                    <div onclick="switchTab('train')" class="bg-slate-800/40 border border-slate-800/80 p-4 rounded-2xl active:scale-98 transition cursor-pointer">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-dumbbell text-sm"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">今日训练</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">胸肌爆发与撕裂</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 饮食页视图 -->
+            <section id="view-diet" class="hide space-y-5">
+                <div class="flex justify-between items-center px-1">
+                    <h1 class="text-xl font-black tracking-wide text-white">饮食热量追踪</h1>
+                    <span class="text-xs bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full font-bold">减脂期</span>
+                </div>
+
+                <!-- 热量环形总览卡 -->
+                <div class="bg-slate-800/60 border border-slate-800 rounded-3xl p-5 flex items-center justify-around">
+                    <div class="relative w-28 h-28 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-slate-700" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            <path id="diet-ring" class="text-amber-500 transition-all duration-500" stroke-dasharray="64, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        </svg>
+                        <div class="absolute text-center">
+                            <span id="diet-current-cal" class="text-lg font-black text-white">1420</span>
+                            <span class="block text-[10px] text-slate-400">已摄入</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between space-x-6 pb-1 border-b border-slate-700/50">
+                            <span class="text-slate-400">目标热量</span>
+                            <span class="font-bold text-white">2200 kcal</span>
+                        </div>
+                        <div class="flex justify-between space-x-6 pb-1 border-b border-slate-700/50">
+                            <span class="text-slate-400">碳水化合物</span>
+                            <span id="macro-c" class="font-bold text-amber-400">160g</span>
+                        </div>
+                        <div class="flex justify-between space-x-6 pb-1 border-b border-slate-700/50">
+                            <span class="text-slate-400">蛋白质</span>
+                            <span id="macro-p" class="font-bold text-emerald-400">110g</span>
+                        </div>
+                        <div class="flex justify-between space-x-6">
+                            <span class="text-slate-400">脂肪</span>
+                            <span id="macro-f" class="font-bold text-indigo-400">45g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 记餐快捷按钮 -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="addMeal('早餐', 350)" class="bg-slate-800 hover:bg-slate-750 border border-slate-700 p-3 rounded-2xl text-center active:scale-95 transition">
+                        <i class="fa-solid fa-sun text-amber-400 text-sm mb-1"></i>
+                        <p class="text-xs font-bold text-white">记早餐</p>
+                        <p class="text-[10px] text-slate-400">+350 kcal</p>
+                    </button>
+                    <button onclick="addMeal('午餐', 650)" class="bg-slate-800 hover:bg-slate-750 border border-slate-700 p-3 rounded-2xl text-center active:scale-95 transition">
+                        <i class="fa-solid fa-bowl-food text-emerald-400 text-sm mb-1"></i>
+                        <p class="text-xs font-bold text-white">记午餐</p>
+                        <p class="text-[10px] text-slate-400">+650 kcal</p>
+                    </button>
+                    <button onclick="addMeal('晚餐', 420)" class="bg-slate-800 hover:bg-slate-750 border border-slate-700 p-3 rounded-2xl text-center active:scale-95 transition">
+                        <i class="fa-solid fa-moon text-indigo-400 text-sm mb-1"></i>
+                        <p class="text-xs font-bold text-white">记晚餐</p>
+                        <p class="text-[10px] text-slate-400">+420 kcal</p>
+                    </button>
+                </div>
+
+                <!-- 今日饮食列表 -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">今日已记录餐食</h3>
+                    <div id="meal-list" class="space-y-2">
+                        <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-egg text-xs"></i></div>
+                                <div><h4 class="text-xs font-bold text-white">全麦面包煎蛋</h4><p class="text-[10px] text-slate-400">早餐 · 08:30</p></div>
+                            </div>
+                            <span class="text-xs font-black text-amber-400">350 kcal</span>
+                        </div>
+                        <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-fish text-xs"></i></div>
+                                <div><h4 class="text-xs font-bold text-white">轻食牛肉糙米饭</h4><p class="text-[10px] text-slate-400">午餐 · 12:45</p></div>
+                            </div>
+                            <span class="text-xs font-black text-amber-400">650 kcal</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 训练页视图 -->
+            <section id="view-train" class="hide space-y-5">
+                <div class="flex justify-between items-center px-1">
+                    <h1 class="text-xl font-black tracking-wide text-white">精选训练课程</h1>
+                    <button onclick="filterCourses()" class="text-xs text-indigo-400 font-bold bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/30">全部过滤</button>
+                </div>
+
+                <!-- 课程列表 -->
+                <div id="course-list" class="space-y-3">
+                    <!-- 课程卡片 1 -->
+                    <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center space-x-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg font-bold shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">胸肌核心爆发撕裂</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">中级 · 25分钟 · 220 kcal</p>
+                            </div>
+                        </div>
+                        <button onclick="startTraining('胸肌核心爆发撕裂', this)" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 py-2 rounded-xl text-white active:scale-95 transition shadow-sm">
+                            开始
+                        </button>
+                    </div>
+
+                    <!-- 课程卡片 2 -->
+                    <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center space-x-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg font-bold shrink-0">
+                                <i class="fa-solid fa-fire"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">全身燃脂 HIIT 循环</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">高级 · 18分钟 · 310 kcal</p>
+                            </div>
+                        </div>
+                        <button onclick="startTraining('全身燃脂 HIIT 循环', this)" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 py-2 rounded-xl text-white active:scale-95 transition shadow-sm">
+                            开始
+                        </button>
+                    </div>
+
+                    <!-- 课程卡片 3 -->
+                    <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center space-x-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-bold shrink-0">
+                                <i class="fa-solid fa-child-reaching"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">背部拉伸与体态纠正</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">初级 · 15分钟 · 90 kcal</p>
+                            </div>
+                        </div>
+                        <button onclick="startTraining('背部拉伸与体态纠正', this)" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 py-2 rounded-xl text-white active:scale-95 transition shadow-sm">
+                            开始
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 每日打卡状态 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-2">
+                    <p class="text-xs text-slate-400">本周已累计训练 3 天，再接再厉！</p>
+                    <button onclick="punchIn()" id="punch-btn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl active:scale-98 transition shadow-lg">
+                        今日训练打卡 ⚡️
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. 我的页视图 -->
+            <section id="view-profile" class="hide space-y-5">
+                <div class="flex justify-between items-center px-1">
+                    <h1 class="text-xl font-black tracking-wide text-white">个人中心</h1>
+                    <button onclick="editProfile()" class="text-xs text-slate-400 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full">编辑资料</button>
+                </div>
+
+                <!-- 个人信息卡 -->
+                <div class="bg-slate-800/60 border border-slate-800 rounded-3xl p-5 flex items-center space-x-4">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-indigo-500 p-0.5 shadow-lg flex items-center justify-center text-xl font-black text-slate-950">
+                        <span class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center text-white">Alex</span>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white">Alex Jiang</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">目标：健康减脂 · 连续打卡 <span id="profile-streak" class="text-emerald-400 font-bold">5</span> 天</p>
+                        <div class="flex space-x-2 mt-2">
+                            <span class="text-[10px] bg-slate-700/50 text-slate-300 px-2 py-0.5 rounded">身高 178cm</span>
+                            <span class="text-[10px] bg-slate-700/50 text-slate-300 px-2 py-0.5 rounded">体重 71.5kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据统计小方块 -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-2xl text-center">
+                        <span class="text-[10px] text-slate-400">总训练时长</span>
+                        <h3 class="text-sm font-black text-white mt-1">18.5 <span class="text-[10px] font-normal text-slate-400">小时</span></h3>
+                    </div>
+                    <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-2xl text-center">
+                        <span class="text-[10px] text-slate-400">累计消耗</span>
+                        <h3 class="text-sm font-black text-emerald-400 mt-1">12,450 <span class="text-[10px] font-normal text-slate-400">kcal</span></h3>
+                    </div>
+                    <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-2xl text-center">
+                        <span class="text-[10px] text-slate-400">达成成就</span>
+                        <h3 class="text-sm font-black text-amber-400 mt-1">12 <span class="text-[10px] font-normal text-slate-400">个</span></h3>
+                    </div>
+                </div>
+
+                <!-- 功能菜单列表 -->
+                <div class="bg-slate-800/40 border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800">
+                    <button onclick="menuAction('体重记录')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-800/60 transition">
+                        <div class="flex items-center space-x-3 text-xs font-bold text-slate-200"><i class="fa-solid fa-weight-scale text-emerald-400 w-4"></i><span>体重变化曲线</span></div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                    </button>
+                    <button onclick="menuAction('饮食偏好')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-800/60 transition">
+                        <div class="flex items-center space-x-3 text-xs font-bold text-slate-200"><i class="fa-solid fa-sliders text-amber-400 w-4"></i><span>营养成分比例设置</span></div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                    </button>
+                    <button onclick="menuAction('智能提醒')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-800/60 transition">
+                        <div class="flex items-center space-x-3 text-xs font-bold text-slate-200"><i class="fa-solid fa-bell text-indigo-400 w-4"></i><span>训练与喝水提醒</span></div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                    </button>
+                    <button onclick="menuAction('关于App')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-800/60 transition">
+                        <div class="flex items-center space-x-3 text-xs font-bold text-slate-200"><i class="fa-solid fa-circle-info text-slate-400 w-4"></i><span>关于 FitPulse v2.4</span></div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 底部悬浮胶囊导航栏 (4项) -->
+        <div class="absolute bottom-4 left-4 right-4 z-50">
+            <nav class="bg-slate-900/90 backdrop-blur-md border border-slate-700/60 rounded-full px-3 py-2 shadow-2xl flex justify-around items-center">
+                <!-- 首页 -->
+                <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1 px-4 rounded-full text-emerald-400 transition-all duration-300">
+                    <i class="fa-solid fa-house text-base"></i>
+                    <span class="text-[10px] font-bold mt-0.5">首页</span>
+                </button>
+                <!-- 饮食 -->
+                <button onclick="switchTab('diet')" id="nav-diet" class="flex flex-col items-center justify-center py-1 px-4 rounded-full text-slate-400 hover:text-slate-200 transition-all duration-300">
+                    <i class="fa-solid fa-utensils text-base"></i>
+                    <span class="text-[10px] font-medium mt-0.5">饮食</span>
+                </button>
+                <!-- 训练 -->
+                <button onclick="switchTab('train')" id="nav-train" class="flex flex-col items-center justify-center py-1 px-4 rounded-full text-slate-400 hover:text-slate-200 transition-all duration-300">
+                    <i class="fa-solid fa-dumbbell text-base"></i>
+                    <span class="text-[10px] font-medium mt-0.5">训练</span>
+                </button>
+                <!-- 我的 -->
+                <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center py-1 px-4 rounded-full text-slate-400 hover:text-slate-200 transition-all duration-300">
+                    <i class="fa-solid fa-user text-base"></i>
+                    <span class="text-[10px] font-medium mt-0.5">我的</span>
+                </button>
+            </nav>
+        </div>
+
+    </div>
+
+    <!-- JS 交互逻辑 -->
+    <script>
+        // 全局状态数据
+        let state = {
+            currentTab: 'home',
+            isMonthView: false,
+            steps: 8420,
+            calories: 1420,
+            maxCalories: 2200,
+            mealsCount: 2
+        };
+
+        // 1. 底部导航切换
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            
+            // 隐藏所有视图
+            ['home', 'diet', 'train', 'profile'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hide');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.className = "flex flex-col items-center justify-center py-1 px-4 rounded-full text-slate-400 hover:text-slate-200 transition-all duration-300";
+                navBtn.querySelector('span').className = "text-[10px] font-medium mt-0.5";
+            });
+
+            // 显示当前视图并更新选中态
+            document.getElementById(`view-${tabName}`).classList.remove('hide');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.className = "flex flex-col items-center justify-center py-1 px-4 rounded-full bg-emerald-500/20 text-emerald-400 transition-all duration-300 shadow-sm";
+            activeBtn.querySelector('span').className = "text-[10px] font-bold mt-0.5";
+
+            // 滚动回顶部
+            document.getElementById('app-content').scrollTop = 0;
+        }
+
+        // 2. 首页绿色徽标点按：周/月联动切换
+        function togglePeriod() {
+            state.isMonthView = !state.isMonthView;
+            const badgeIcon = document.getElementById('badge-icon');
+            const badgeText = document.getElementById('badge-text');
+            const chartWeek = document.getElementById('chart-week');
+            const chartMonth = document.getElementById('chart-month');
+            const planTitle = document.getElementById('plan-title');
+            const planDesc = document.getElementById('plan-desc');
+            const stepNum = document.getElementById('step-num');
+
+            if (state.isMonthView) {
+                // 切换到月视图
+                badgeIcon.className = "fa-solid fa-calendar-days";
+                badgeText.innerText = "月视图 (30天)";
+                chartWeek.classList.add('hide');
+                chartMonth.classList.remove('hide');
+                planTitle.innerText = "当前模式：月度体态重塑";
+                planDesc.innerText = "已坚持 24 天，达成率 80%";
+                animateNumber(stepNum, state.steps, state.steps + 45200);
+            } else {
+                // 切换回周视图
+                badgeIcon.className = "fa-solid fa-calendar-week";
+                badgeText.innerText = "周视图 (7天)";
+                chartMonth.classList.add('hide');
+                chartWeek.classList.remove('hide');
+                planTitle.innerText = "当前模式：周燃脂冲刺";
+                planDesc.innerText = "已完成 5 天，还剩 2 天达成目标";
+                animateNumber(stepNum, state.steps + 45200, state.steps);
+            }
+        }
+
+        // 数字滚动数字动画
+        function animateNumber(element, start, end) {
+            let current = start;
+            let stepTime = Math.abs(Math.floor(300 / (end - start)));
+            let timer = setInterval(function() {
+                current += (end > start ? 120 : -120);
+                if ((end > start && current >= end) || (end < start && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.innerText = current.toLocaleString();
+            }, 15);
+        }
+
+        // 3. 饮食页：记餐更新热量环
+        function addMeal(mealName, cal) {
+            state.calories += cal;
+            if (state.calories > state.maxCalories) state.calories = state.maxCalories;
+            
+            // 更新 UI
+            document.getElementById('diet-current-cal').innerText = state.calories;
+            document.getElementById('home-cal-val').innerText = state.calories;
+
+            // 计算环形进度百分比
+            let percent = Math.round((state.calories / state.maxCalories) * 100);
+            document.getElementById('diet-ring').setAttribute('stroke-dasharray', `${percent}, 100`);
+
+            // 动态添加进列表
+            const mealList = document.getElementById('meal-list');
+            const newMealHtml = `
+                <div class="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex justify-between items-center animate-pulse">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-utensils text-xs"></i></div>
+                        <div><h4 class="text-xs font-bold text-white">加餐：${mealName}</h4><p class="text-[10px] text-slate-400">刚刚</p></div>
+                    </div>
+                    <span class="text-xs font-black text-amber-400">+${cal} kcal</span>
+                </div>
+            `;
+            mealList.insertAdjacentHTML('afterbegin', newMealHtml);
+            
+            // 轻量提示
+            alert(`成功记录 ${mealName}：+${cal} kcal`);
+        }
+
+        // 4. 训练页：课程交互
+        function startTraining(courseName, btnElement) {
+            btnElement.innerText = "进行中...";
+            btnElement.className = "bg-emerald-600 text-xs font-bold px-4 py-2 rounded-xl text-white shadow-sm";
+            setTimeout(() => {
+                alert(`太棒了！完成【${courseName}】训练，消耗约 200 kcal！`);
+                btnElement.innerText = "已完成";
+                btnElement.className = "bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl text-slate-400 cursor-not-allowed";
+            }, 1000);
+        }
+
+        function punchIn() {
+            const btn = document.getElementById('punch-btn');
+            btn.innerText = "🎉 今日已成功打卡！";
+            btn.className = "w-full bg-slate-800 text-emerald-400 border border-emerald-500/40 font-black text-xs py-2.5 rounded-xl cursor-default";
+            
+            // 更新我的页面的连续打卡天数
+            let streakEl = document.getElementById('profile-streak');
+            streakEl.innerText = parseInt(streakEl.innerText) + 1;
+        }
+
+        function filterCourses() {
+            alert("已为您切换至：最适合当前体质的训练列表");
+        }
+
+        // 5. 其他交互事件
+        function handleNotification() {
+            const dot = document.getElementById('notif-dot');
+            dot.classList.add('hide');
+            alert("暂无新的系统通知，您的训练计划执行非常完美！");
+        }
+
+        function quickAction() {
+            alert("正在打开当前周计划详情与每日教练叮嘱...");
+        }
+
+        function editProfile() {
+            alert("唤起个人资料修改弹窗（演示版本暂不支持编辑）");
+        }
+
+        function menuAction(actionName) {
+            alert(`正在打开：${actionName} 功能面板`);
+        }
+    </script>
+</body>
+</html>
