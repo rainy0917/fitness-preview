@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACE · 网球场预订</title>
+<style>
+  :root{
+    --green:#1e7a46; --green-dark:#14532d; --green-deep:#0f3d22;
+    --lime:#c8e64a; --cream:#f7f3e8; --cream-2:#efe8d6; --card:#fffdf6;
+    --ink:#1a2b1f; --muted:#6b7a6e; --line:#e3dcc8; --amber:#e8a33d;
+    --radius:18px; --shadow:0 10px 30px rgba(20,83,45,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#e9e2cf;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .phone{max-width:430px;margin:0 auto;background:var(--cream);min-height:100dvh;
+    position:relative;box-shadow:0 0 60px rgba(15,61,34,.18);padding-bottom:118px}
+  header{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:18px}
+  .ball{width:34px;height:34px;border-radius:50%;background:var(--lime);position:relative;flex:none;
+    box-shadow:inset -4px -4px 0 rgba(20,83,45,.18)}
+  .ball::before,.ball::after{content:"";position:absolute;top:2px;bottom:2px;width:14px;
+    border:2px solid #fffdf6;border-radius:50%}
+  .ball::before{left:-7px}.ball::after{right:-7px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:14px}
+  .hero{margin:16px 20px 0;border-radius:24px;overflow:hidden;background:var(--green-deep);
+    color:#f7f3e8;padding:22px 20px 20px;position:relative}
+  .hero::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;
+    border:2px solid rgba(200,230,74,.35);border-radius:50%}
+  .hero::before{content:"";position:absolute;right:22px;bottom:-70px;width:120px;height:120px;
+    border:2px solid rgba(247,243,232,.18);border-radius:50%}
+  .hero .kicker{font-size:11px;letter-spacing:.28em;color:var(--lime);font-weight:700}
+  .hero h1{margin:8px 0 6px;font-size:27px;line-height:1.25;position:relative;z-index:1}
+  .hero p{margin:0;font-size:13px;color:rgba(247,243,232,.78);position:relative;z-index:1}
+  .hero .meta{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1;flex-wrap:wrap}
+  .hero .meta span{font-size:12px;background:rgba(247,243,232,.12);border:1px solid rgba(247,243,232,.2);
+    padding:5px 10px;border-radius:999px}
+  .steps{display:flex;align-items:center;gap:6px;margin:20px 20px 4px}
+  .step-dot{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted);
+    background:none;border:0;padding:4px 2px;cursor:pointer;font-family:inherit}
+  .step-dot i{width:24px;height:24px;border-radius:50%;background:var(--cream-2);color:var(--muted);
+    display:grid;place-items:center;font-style:normal;font-size:12px;transition:.25s}
+  .step-dot.on{color:var(--green-dark)}
+  .step-dot.on i{background:var(--green);color:#fff}
+  .step-dot.done i{background:var(--lime);color:var(--green-deep)}
+  .step-line{flex:1;height:2px;background:var(--line);border-radius:2px;min-width:14px}
+  section{padding:18px 20px 2px;scroll-margin-top:12px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .sec-head h2{margin:0;font-size:17px}
+  .sec-head small{color:var(--muted);font-size:12px}
+  .dates{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+  .date-chip{border:1.5px solid var(--line);background:var(--card);border-radius:14px;
+    padding:9px 0 8px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);
+    transition:.2s}
+  .date-chip .wd{display:block;font-size:11px;color:var(--muted)}
+  .date-chip .dd{display:block;font-size:17px;font-weight:800;margin-top:2px}
+  .date-chip .tag{display:block;font-size:10px;color:var(--amber);font-weight:700;min-height:13px}
+  .date-chip.sel{background:var(--green);border-color:var(--green);color:#fff;
+    box-shadow:0 8px 18px rgba(30,122,70,.32)}
+  .date-chip.sel .wd{color:rgba(255,255,255,.8)}
+  .date-chip.sel .tag{color:var(--lime)}
+  .label{font-size:13px;font-weight:700;margin:18px 0 10px;display:flex;justify-content:space-between}
+  .label span{color:var(--muted);font-weight:400;font-size:12px}
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .time-chip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;
+    padding:10px 0 8px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);transition:.2s}
+  .time-chip b{display:block;font-size:14px}
+  .time-chip small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .time-chip.peak small{color:var(--amber);font-weight:700}
+  .time-chip.sel{background:var(--green);border-color:var(--green);color:#fff;
+    box-shadow:0 8px 18px rgba(30,122,70,.32)}
+  .time-chip.sel small{color:var(--lime)}
+  .time-chip:disabled{background:var(--cream-2);color:#b3ab94;border-color:transparent;cursor:not-allowed}
+  .time-chip:disabled b{text-decoration:line-through}
+  .time-chip:disabled small{color:#b3ab94}
+  .dur{display:flex;background:var(--cream-2);border-radius:999px;padding:4px;gap:4px}
+  .dur button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:999px;
+    font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s}
+  .dur button.sel{background:var(--green);color:#fff;box-shadow:0 6px 14px rgba(30,122,70,.3)}
+  .court{position:relative;display:flex;gap:14px;background:var(--card);border:2px solid var(--line);
+    border-radius:var(--radius);padding:14px;margin-bottom:12px;cursor:pointer;width:100%;
+    text-align:left;font-family:inherit;color:var(--ink);transition:.2s;align-items:center}
+  .court.sel{border-color:var(--green);box-shadow:var(--shadow);background:#fdfef4}
+  .court:disabled{opacity:.5;cursor:not-allowed}
+  .court .thumb{width:76px;height:76px;border-radius:14px;flex:none;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#2e9e5b,#14532d)}
+  .court .thumb.clay{background:linear-gradient(160deg,#d98a4b,#a85a28)}
+  .court .thumb.indoor{background:linear-gradient(160deg,#3a7ca5,#1d4e6b)}
+  .court .thumb::before{content:"";position:absolute;inset:12px 8px;border:2px solid rgba(255,253,246,.85)}
+  .court .thumb::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;
+    background:rgba(255,253,246,.85)}
+  .court .thumb i{position:absolute;left:50%;top:12px;bottom:12px;width:2px;background:rgba(255,253,246,.6)}
+  .court h3{margin:0 0 4px;font-size:15px}
+  .court .sub{font-size:12px;color:var(--muted);line-height:1.55}
+  .court .price{margin-left:auto;text-align:right;flex:none}
+  .court .price b{font-size:19px;color:var(--green-dark)}
+  .court .price small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .court .price .was{text-decoration:line-through;color:#b3ab94}
+  .check{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;
+    background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;
+    transform:scale(0);transition:.22s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 14px rgba(30,122,70,.4)}
+  .court.sel .check{transform:scale(1)}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;
+    background:#eaf4d8;color:var(--green-dark);margin-right:5px}
+  .badge.hot{background:#fdeeda;color:#a86a14}
+  .pay{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);
+    border-radius:var(--radius);padding:15px 16px;margin-bottom:12px;cursor:pointer;width:100%;
+    text-align:left;font-family:inherit;color:var(--ink);transition:.2s}
+  .pay.sel{border-color:var(--green);box-shadow:var(--shadow)}
+  .pay .icon{min-width:52px;height:32px;padding:0 8px;border-radius:8px;background:#111;color:#fff;display:grid;
+    place-items:center;font-size:11px;font-weight:800;flex:none;letter-spacing:.02em}
+  .pay .icon.card{background:linear-gradient(120deg,var(--green),var(--green-dark))}
+  .pay h3{margin:0;font-size:15px}
+  .pay p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .radio{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+    flex:none;display:grid;place-items:center;transition:.2s}
+  .pay.sel .radio{border-color:var(--green)}
+  .radio::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--green);
+    transform:scale(0);transition:.2s}
+  .pay.sel .radio::after{transform:scale(1)}
+  .card-form{display:none;background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin:-4px 0 12px}
+  .card-form.show{display:block}
+  .card-form label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  .card-form input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;
+    font-size:15px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+  .card-form input:focus{border-color:var(--green)}
+  .card-form .row{display:flex;gap:10px;margin-top:12px}
+  .summary{background:var(--green-deep);color:#f7f3e8;border-radius:22px;padding:18px;margin-top:6px}
+  .summary h3{margin:0 0 12px;font-size:14px;letter-spacing:.06em}
+  .srow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;
+    color:rgba(247,243,232,.85)}
+  .srow b{color:#fff;font-variant-numeric:tabular-nums}
+  .srow .free{color:var(--lime)}
+  .summary hr{border:0;border-top:1px dashed rgba(247,243,232,.3);margin:10px 0}
+  .srow.total{font-size:15px;color:#fff;font-weight:700;align-items:baseline}
+  .srow.total b{font-size:24px;color:var(--lime)}
+  .pick-line{font-size:12px;color:rgba(247,243,232,.7);margin-top:8px;line-height:1.6}
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;
+    background:rgba(247,243,232,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;z-index:20}
+  .dock .amt small{display:block;font-size:11px;color:var(--muted)}
+  .dock .amt b{font-size:23px;color:var(--green-dark);font-variant-numeric:tabular-nums}
+  .dock .amt span{font-size:11px;color:var(--muted);display:block;max-width:150px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cta{flex:1;border:0;background:var(--green);color:#fff;font-size:16px;font-weight:800;
+    padding:16px 0;border-radius:999px;cursor:pointer;font-family:inherit;
+    box-shadow:0 12px 24px rgba(30,122,70,.35);transition:.2s}
+  .cta:active{transform:scale(.98)}
+  .cta:disabled{background:#c9c2a8;box-shadow:none;cursor:not-allowed}
+  .sheet-mask{position:fixed;inset:0;background:rgba(15,61,34,.5);display:none;z-index:30;
+    align-items:flex-end;justify-content:center}
+  .sheet-mask.show{display:flex}
+  .sheet{background:var(--cream);width:100%;max-width:430px;border-radius:26px 26px 0 0;
+    padding:26px 22px calc(22px + env(safe-area-inset-bottom));text-align:center;
+    animation:up .32s cubic-bezier(.22,1,.36,1)}
+  @keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  .sheet .ok{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;
+    font-size:30px;display:grid;place-items:center;margin:0 auto 14px;
+    box-shadow:0 14px 28px rgba(30,122,70,.35)}
+  .sheet h2{margin:0 0 8px;font-size:20px}
+  .sheet p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+  .sheet .code{margin:16px 0;background:var(--card);border:1.5px dashed var(--line);
+    border-radius:14px;padding:12px;font-size:13px}
+  .sheet .code b{font-size:17px;letter-spacing:.18em;color:var(--green-dark)}
+  .sheet button{width:100%;border:0;background:var(--green);color:#fff;font-weight:800;
+    font-size:15px;padding:15px 0;border-radius:999px;cursor:pointer;font-family:inherit}
+  .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,16px);background:var(--ink);
+    color:#fff;font-size:13px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:.3s;z-index:40;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="logo"><span class="ball"></span>ACE&nbsp;CLUB</div>
+    <div class="avatar">吕</div>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">TENNIS · BEIJING</div>
+    <h1>朝阳公园网球中心</h1>
+    <p>硬地 / 红土 / 室内恒温 · 夜间灯光场开放至 22:00</p>
+    <div class="meta"><span>★ 4.9（2,318 条）</span><span>距你 1.2 km</span><span>免费停车</span></div>
+  </div>
+
+  <nav class="steps" aria-label="预订步骤">
+    <button class="step-dot on" data-go="sec-time"><i>1</i>时间</button>
+    <div class="step-line"></div>
+    <button class="step-dot" data-go="sec-court"><i>2</i>球场</button>
+    <div class="step-line"></div>
+    <button class="step-dot" data-go="sec-pay"><i>3</i>支付</button>
+  </nav>
+
+  <section id="sec-time">
+    <div class="sec-head"><h2>① 选日期与时间</h2><small id="dateHint"></small></div>
+    <div class="dates" id="dates"></div>
+    <div class="label">开场时间 <span id="slotHint"></span></div>
+    <div class="times" id="times"></div>
+    <div class="label">时长 <span>连订 2 小时享 9 折</span></div>
+    <div class="dur" id="dur">
+      <button data-h="1">1 小时</button>
+      <button data-h="1.5">1.5 小时</button>
+      <button data-h="2">2 小时 · 9折</button>
+    </div>
+  </section>
+
+  <section id="sec-court">
+    <div class="sec-head"><h2>② 选球场</h2><small id="courtHint">价格随时段浮动</small></div>
+    <div id="courts"></div>
+  </section>
+
+  <section id="sec-pay">
+    <div class="sec-head"><h2>③ 确认与支付</h2><small>开场前 4 小时免费取消</small></div>
+    <button class="pay sel" data-pay="apple" aria-pressed="true">
+      <span class="icon">Apple&nbsp;Pay</span>
+      <span><h3>Apple Pay</h3><p>面容 ID 快速付款 · 免输卡号</p></span>
+      <span class="radio"></span>
+    </button>
+    <button class="pay" data-pay="card" aria-pressed="false">
+      <span class="icon card">VISA</span>
+      <span><h3>银行卡</h3><p>尾号 6688 · 招商银行储蓄卡</p></span>
+      <span class="radio"></span>
+    </button>
+    <div class="card-form" id="cardForm">
+      <label for="cardNo">卡号（演示，可任意填写）</label>
+      <input id="cardNo" inputmode="numeric" autocomplete="off" placeholder="6225 8888 8888 6688" maxlength="23">
+      <div class="row">
+        <div style="flex:1"><label for="cardExp">有效期</label>
+          <input id="cardExp" placeholder="MM/YY" maxlength="5"></div>
+        <div style="flex:1"><label for="cardCvv">CVV</label>
+          <input id="cardCvv" inputmode="numeric" placeholder="•••" maxlength="3"></div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>费用汇总</h3>
+      <div class="srow"><span id="sumCourtLabel">场地费</span><b id="sumCourt">¥0</b></div>
+      <div class="srow"><span>灯光费（18:00 后）</span><b id="sumLight">¥0</b></div>
+      <div class="srow"><span>球拍租赁 ×2</span><b class="free">免费</b></div>
+      <div class="srow"><span>连订优惠</span><b class="free" id="sumDiscount">−¥0</b></div>
+      <hr>
+      <div class="srow total"><span>应付总价</span><b id="sumTotal">¥0</b></div>
+      <div class="pick-line" id="pickLine"></div>
+    </div>
+  </section>
+</div>
+
+<div class="dock">
+  <div class="amt"><small>总价</small><b id="dockTotal">¥0</b><span id="dockPick"></span></div>
+  <button class="cta" id="cta">确认预订</button>
+</div>
+
+<div class="sheet-mask" id="sheetMask" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="ok">✓</div>
+    <h2>预订成功！</h2>
+    <p id="sheetDetail"></p>
+    <div class="code">入场码<br><b id="sheetCode"></b></div>
+    <button id="sheetClose">好的，球场见</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const COURTS = [
+  {id:"c1", name:"1 号场 · 室外硬地", type:"",       base:120, desc:"澳网蓝硬地 · 观众席 200 座", badges:["热门"]},
+  {id:"c2", name:"2 号场 · 室外硬地", type:"",       base:100, desc:"标准硬地 · 靠近更衣室",     badges:[]},
+  {id:"c3", name:"3 号场 · 红土场",   type:"clay",   base:160, desc:"法网同款红土 · 护膝友好",   badges:["新场"]},
+  {id:"c4", name:"室内恒温场",        type:"indoor", base:220, desc:"空调恒温 24°C · 不惧风雨",  badges:["恒温"]}
+];
+const HOURS = [7,8,9,10,11,14,15,16,17,18,19,20,21];
+const state = { dateIdx:0, hour:null, dur:1.5, courtId:null, pay:"apple" };
+const $ = s => document.querySelector(s);
+const money = n => "¥" + (Math.round(n*10)/10).toString().replace(/\.0$/,"");
+
+function seeded(seed){ let x = Math.sin(seed)*10000; return x - Math.floor(x); }
+function dateOf(i){ const d = new Date(); d.setDate(d.getDate()+i); return d; }
+function isWeekend(i){ const w = dateOf(i).getDay(); return w===0||w===6; }
+function peakFactor(i,h){
+  let f = 1;
+  if(h>=18) f = 1.4; else if(h>=16) f = 1.2; else if(h<9) f = 0.8;
+  if(isWeekend(i)) f *= 1.15;
+  return Math.round(f*100)/100;
+}
+function slotFull(i,h){ return seeded(i*131 + h*17 + 7) < (h>=18 ? 0.42 : 0.22); }
+function courtBooked(i,h,courtIdx){
+  if(h===null) return false;
+  return seeded(i*977 + h*31 + courtIdx*101 + 3) < 0.24;
+}
+function courtPrice(court){
+  const h = state.hour===null ? 17 : state.hour;
+  return Math.round(court.base * peakFactor(state.dateIdx,h));
+}
+
+function renderDates(){
+  const wd = ["周日","周一","周二","周三","周四","周五","周六"];
+  $("#dates").innerHTML = "";
+  for(let i=0;i<7;i++){
+    const d = dateOf(i);
+    const b = document.createElement("button");
+    b.className = "date-chip" + (i===state.dateIdx ? " sel" : "");
+    b.setAttribute("aria-pressed", i===state.dateIdx);
+    b.innerHTML = '<span class="wd">'+(i===0?"今天":i===1?"明天":wd[d.getDay()])+'</span>'
+      + '<span class="dd">'+d.getDate()+'</span>'
+      + '<span class="tag">'+(isWeekend(i)?"周末价":"")+'</span>';
+    b.onclick = () => {
+      state.dateIdx = i;
+      if(state.hour!==null && slotFull(i,state.hour)) state.hour = null;
+      renderAll();
+    };
+    $("#dates").appendChild(b);
+  }
+  const d = dateOf(state.dateIdx);
+  $("#dateHint").textContent = (d.getMonth()+1)+"月"+d.getDate()+"日"
+    + (isWeekend(state.dateIdx) ? " · 周末价 ×1.15" : " · 工作日");
+}
+
+function renderTimes(){
+  $("#times").innerHTML = "";
+  let free = 0;
+  HOURS.forEach(h => {
+    const full = slotFull(state.dateIdx,h);
+    if(!full) free++;
+    const f = peakFactor(state.dateIdx,h);
+    const b = document.createElement("button");
+    b.className = "time-chip" + (h===state.hour?" sel":"") + (f>1.05?" peak":"");
+    b.disabled = full;
+    b.setAttribute("aria-pressed", h===state.hour);
+    b.innerHTML = "<b>"+h+":00</b><small>"
+      + (full ? "已订满" : f>=1.4 ? "黄金时段" : f>1.05 ? "热门" : f<1 ? "早鸟 8 折" : "可订")
+      + "</small>";
+    b.onclick = () => { state.hour = h; renderAll(); };
+    $("#times").appendChild(b);
+  });
+  $("#slotHint").textContent = "还剩 " + free + " 个时段可订";
+}
+
+function renderDur(){
+  document.querySelectorAll("#dur button").forEach(b => {
+    b.classList.toggle("sel", parseFloat(b.dataset.h) === state.dur);
+    b.onclick = () => { state.dur = parseFloat(b.dataset.h); renderAll(); };
+  });
+}
+
+function renderCourts(){
+  const wrap = $("#courts"); wrap.innerHTML = "";
+  COURTS.forEach((c,idx) => {
+    const booked = courtBooked(state.dateIdx, state.hour, idx);
+    if(booked && state.courtId===c.id) state.courtId = null;
+    const price = courtPrice(c);
+    const b = document.createElement("button");
+    b.className = "court" + (state.courtId===c.id ? " sel" : "");
+    b.disabled = booked;
+    b.setAttribute("aria-pressed", state.courtId===c.id);
+    b.innerHTML =
+      '<span class="check">✓</span>'
+      + '<span class="thumb '+c.type+'"><i></i></span>'
+      + '<span><h3>'+c.name+'</h3><span class="sub">'
+      + c.badges.map(t=>'<span class="badge'+(t==="热门"?" hot":"")+'">'+t+'</span>').join("")
+      + (booked ? "该时段已被预订" : c.desc) + "</span></span>"
+      + '<span class="price"><b>'+money(price)+'</b>'
+      + (price!==c.base ? '<small class="was">'+money(c.base)+'/时</small>' : "")
+      + "<small>/ 小时</small></span>";
+    b.onclick = () => { state.courtId = c.id; renderAll(); };
+    wrap.appendChild(b);
+  });
+  $("#courtHint").textContent = state.hour===null
+    ? "先选时间，价格按 17:00 预估"
+    : state.hour+":00 时段价 · ×"+peakFactor(state.dateIdx,state.hour);
+}
+
+function totals(){
+  const court = COURTS.find(c=>c.id===state.courtId);
+  if(!court || state.hour===null) return null;
+  const perHour = courtPrice(court);
+  const courtFee = perHour * state.dur;
+  const light = state.hour>=18 ? 20*state.dur : 0;
+  const discount = state.dur>=2 ? courtFee*0.1 : 0;
+  return { court, perHour, courtFee, light, discount,
+           total: courtFee + light - discount };
+}
+
+let shownTotal = 0, rollTimer = null;
+function rollTo(target){
+  clearInterval(rollTimer);
+  const from = shownTotal, t0 = performance.now(), durMs = 420;
+  rollTimer = setInterval(() => {
+    const p = Math.min(1,(performance.now()-t0)/durMs);
+    const eased = 1-Math.pow(1-p,3);
+    shownTotal = from + (target-from)*eased;
+    const txt = money(shownTotal);
+    $("#dockTotal").textContent = txt;
+    $("#sumTotal").textContent = txt;
+    if(p>=1){ shownTotal = target; clearInterval(rollTimer); }
+  },16);
+}
+
+function renderSummary(){
+  const t = totals();
+  const d = dateOf(state.dateIdx);
+  const dateTxt = (d.getMonth()+1)+"月"+d.getDate()+"日";
+  if(!t){
+    $("#sumCourtLabel").textContent = "场地费";
+    $("#sumCourt").textContent = "¥0";
+    $("#sumLight").textContent = "¥0";
+    $("#sumDiscount").textContent = "−¥0";
+    $("#pickLine").textContent = state.hour===null
+      ? "先选一个开场时间，再挑球场，总价会自动算好。"
+      : "已选 "+dateTxt+" "+state.hour+":00，再挑一块球场即可。";
+    $("#dockPick").textContent = state.hour===null ? "未选时间" : dateTxt+" "+state.hour+":00 · 未选球场";
+    $("#cta").disabled = true;
+    $("#cta").textContent = state.hour===null ? "先选时间" : "再选球场";
+    rollTo(0);
+  } else {
+    $("#sumCourtLabel").textContent = "场地费 "+money(t.perHour)+"/时 × "+state.dur+" 小时";
+    $("#sumCourt").textContent = money(t.courtFee);
+    $("#sumLight").textContent = t.light ? money(t.light) : "¥0";
+    $("#sumDiscount").textContent = "−"+money(t.discount);
+    const endH = state.hour + state.dur;
+    const endTxt = Math.floor(endH)+":"+(endH%1? "30":"00");
+    $("#pickLine").textContent = dateTxt+" "+state.hour+":00–"+endTxt+" · "+t.court.name
+      +" · "+(state.pay==="apple" ? "Apple Pay" : "银行卡尾号 6688");
+    $("#dockPick").textContent = dateTxt+" "+state.hour+":00 · "+t.court.name.split("·")[0].trim();
+    $("#cta").disabled = false;
+    $("#cta").textContent = state.pay==="apple" ? " 用 Apple Pay 支付" : "确认支付 "+money(t.total);
+    rollTo(t.total);
+  }
+  const dots = document.querySelectorAll(".step-dot");
+  dots[0].classList.toggle("done", state.hour!==null);
+  dots[1].classList.toggle("done", !!state.courtId);
+  dots[1].classList.toggle("on", state.hour!==null && !state.courtId);
+  dots[2].classList.toggle("on", !!t);
+  dots[0].classList.toggle("on", state.hour===null);
+}
+
+function renderAll(){ renderDates(); renderTimes(); renderDur(); renderCourts(); renderSummary(); }
+
+document.querySelectorAll(".pay").forEach(b => {
+  b.onclick = () => {
+    state.pay = b.dataset.pay;
+    document.querySelectorAll(".pay").forEach(x => {
+      x.classList.toggle("sel", x===b);
+      x.setAttribute("aria-pressed", x===b);
+    });
+    $("#cardForm").classList.toggle("show", state.pay==="card");
+    renderSummary();
+  };
+});
+document.querySelectorAll(".step-dot").forEach(b => {
+  b.onclick = () => document.getElementById(b.dataset.go)
+    .scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("#cardNo").addEventListener("input", e => {
+  const v = e.target.value.replace(/\D/g,"").slice(0,16);
+  e.target.value = v.replace(/(.{4})/g,"$1 ").trim();
+});
+$("#cardExp").addEventListener("input", e => {
+  let v = e.target.value.replace(/\D/g,"").slice(0,4);
+  if(v.length>2) v = v.slice(0,2)+"/"+v.slice(2);
+  e.target.value = v;
+});
+let toastTimer = null;
+function toast(msg){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+}
+$("#cta").onclick = () => {
+  const t = totals(); if(!t) return;
+  if(state.pay==="card" && $("#cardNo").value.replace(/\s/g,"").length < 12){
+    toast("请先填写银行卡号（演示填 12 位以上即可）");
+    $("#cardNo").focus(); return;
+  }
+  const d = dateOf(state.dateIdx);
+  $("#sheetDetail").innerHTML =
+    (d.getMonth()+1)+"月"+d.getDate()+"日 "+state.hour+":00 · "+t.court.name+"<br>"
+    + (state.pay==="apple" ? "Apple Pay" : "银行卡") + " 已支付 <b>"+money(t.total)+"</b>"
+    + " · 开场前 4 小时可免费取消";
+  $("#sheetCode").textContent =
+    "ACE-" + Math.random().toString(36).slice(2,6).toUpperCase()
+    + "-" + String(state.hour).padStart(2,"0") + state.courtId.slice(1);
+  $("#sheetMask").classList.add("show");
+};
+$("#sheetClose").onclick = () => $("#sheetMask").classList.remove("show");
+$("#sheetMask").addEventListener("click", e => {
+  if(e.target.id==="sheetMask") e.target.classList.remove("show");
+});
+
+/* 默认选中今天第一个可订的黄金时段与 1 号场，进页面即可看到完整联动 */
+(function init(){
+  const pref = [19,18,17,20,16,15];
+  state.hour = pref.find(h => !slotFull(0,h)) ?? HOURS.find(h => !slotFull(0,h)) ?? null;
+  const idx = COURTS.findIndex((c,i)=>!courtBooked(0,state.hour,i));
+  state.courtId = idx>=0 ? COURTS[idx].id : null;
+  renderAll();
+})();
+</script>
+</body>
+</html>
