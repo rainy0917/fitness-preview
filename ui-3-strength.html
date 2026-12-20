@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STRONG · 力量训练</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --lime:#c8ff00;--lime-dim:#9be800;--bg:#060606;--card:#141414;--card2:#1b1b1b;
+  --line:#282828;--txt:#f5f7f0;--mut:#9aa096;--mut2:#6d7268;
+}
+html{background:#000}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#000;color:var(--txt)}
+button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;background:radial-gradient(120% 60% at 85% -5%,rgba(200,255,0,.16),transparent 55%),var(--bg);position:relative;overflow:hidden;padding:20px 18px 104px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(200,255,0,.55)}50%{box-shadow:0 0 0 7px rgba(200,255,0,0)}}
+@keyframes flash{0%{background:rgba(200,255,0,.28)}100%{background:transparent}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;animation:rise .5s both}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:#0a0f00}
+.logo b{font-size:19px;letter-spacing:2.5px;font-weight:900}
+.logo small{display:block;font-size:10px;letter-spacing:3px;color:var(--mut);margin-top:1px}
+.avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--lime);background:linear-gradient(140deg,#2c3a12,#101408);font-weight:900;font-size:15px;color:var(--lime)}
+.hero{margin-top:22px;animation:rise .5s .06s both}
+.hero .date{font-size:12px;letter-spacing:2px;color:var(--lime);font-weight:700}
+.hero h1{font-size:34px;line-height:1.12;font-weight:900;letter-spacing:-.5px;margin-top:6px}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{color:var(--mut);font-size:13px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;animation:rise .5s .12s both}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.stat small{font-size:11px;color:var(--mut);letter-spacing:1px}
+.stat b{display:block;font-size:21px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat b i{font-style:normal;font-size:11px;color:var(--lime);margin-left:2px}
+.progress-line{height:6px;border-radius:99px;background:#232323;margin-top:12px;overflow:hidden}
+.progress-line i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--lime-dim),var(--lime));transition:width .7s cubic-bezier(.2,.9,.25,1)}
+
+/* segmented switcher */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#161616;border:1px solid var(--line);border-radius:99px;padding:5px;margin-top:22px;animation:rise .5s .18s both}
+.seg-pill{position:absolute;top:5px;left:5px;width:calc(50% - 5px);height:calc(100% - 10px);border-radius:99px;background:var(--lime);box-shadow:0 6px 22px rgba(200,255,0,.35);transition:transform .48s cubic-bezier(.65,-.15,.25,1.2)}
+.seg[data-tab="details"] .seg-pill{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;padding:12px 0;font-size:15px;font-weight:800;letter-spacing:1px;color:var(--mut);transition:color .3s;border-radius:99px}
+.seg button.on{color:#0c1200}
+.panel{display:none}
+.panel.on{display:block;animation:rise .45s both}
+
+/* exercises */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:18px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;font-weight:700;transition:all .25s}
+.chip.on{background:var(--lime);border-color:var(--lime);color:#0c1200}
+.ex-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;transition:border-color .3s,transform .2s}
+.ex.selected{border-color:rgba(200,255,0,.65)}
+.ex.done-all{border-color:rgba(200,255,0,.35)}
+.ex-head{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left}
+.ex-ico{flex:none;width:52px;height:52px;border-radius:16px;background:#1e2410;display:grid;place-items:center;color:var(--lime);font-weight:900;font-size:17px}
+.ex.done-all .ex-ico{background:var(--lime);color:#0c1200}
+.ex-main{flex:1;min-width:0}
+.ex-main h3{font-size:16.5px;font-weight:800}
+.ex-main .en{font-size:11px;letter-spacing:1.2px;color:var(--mut2);text-transform:uppercase;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-tag{flex:none;font-size:11px;font-weight:800;color:var(--lime);border:1px solid rgba(200,255,0,.4);padding:4px 9px;border-radius:99px}
+.ex-meta{display:flex;align-items:center;gap:14px;margin-top:14px;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.ex-meta b{color:var(--txt);font-size:15px}
+.stepper{margin-left:auto;display:flex;align-items:center;gap:2px;background:#0e0e0e;border:1px solid var(--line);border-radius:99px;padding:3px}
+.stepper button{width:28px;height:28px;border-radius:50%;background:#222;font-size:16px;font-weight:800;color:var(--lime);line-height:1}
+.stepper button:active{background:var(--lime);color:#0c1200}
+.stepper .w{min-width:58px;text-align:center;font-size:13px;color:var(--txt);font-weight:800}
+.dots{display:flex;gap:8px;margin-top:14px}
+.dot{flex:1;height:30px;border-radius:10px;background:#1d1d1d;border:1px dashed #333;color:var(--mut2);font-size:11px;font-weight:800;letter-spacing:.5px;transition:all .25s}
+.dot.on{background:var(--lime);border:1px solid var(--lime);color:#0c1200;box-shadow:0 4px 14px rgba(200,255,0,.3)}
+.empty{text-align:center;color:var(--mut);padding:38px 0;font-size:14px}
+.cta{width:100%;margin-top:20px;padding:17px;border-radius:20px;background:var(--lime);color:#0c1200;font-size:16px;font-weight:900;letter-spacing:1px;box-shadow:0 12px 30px rgba(200,255,0,.28);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s}
+.cta:active{transform:scale(.98)}
+.cta .live{width:9px;height:9px;border-radius:50%;background:#0c1200;display:none}
+.cta.running .live{display:block;animation:pulseDot 1.2s infinite}
+.cta .timer{font-variant-numeric:tabular-nums}
+
+/* details */
+.body-card{background:linear-gradient(180deg,#151a0c,#101010 62%);border:1px solid var(--line);border-radius:26px;margin-top:18px;padding:16px 8px 6px;position:relative;overflow:hidden}
+.body-card::before{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(50% 50% at 50% 50%,rgba(200,255,0,.18),transparent 70%)}
+.body-title{display:flex;justify-content:space-between;align-items:center;padding:0 12px;position:relative;z-index:1}
+.body-title h2{font-size:16px;font-weight:900;letter-spacing:1px}
+.body-title span{font-size:11px;color:var(--mut)}
+.body-title span b{color:var(--lime)}
+svg.body{width:100%;height:auto;display:block;position:relative;z-index:1}
+.muscle{fill:#2a2f26;stroke:#454d3c;stroke-width:1.4;cursor:pointer;transition:fill .35s,stroke .35s,filter .35s}
+.muscle:hover{fill:#3d4a24}
+.muscle.active{fill:var(--lime);stroke:#eaffb0;filter:drop-shadow(0 0 7px rgba(200,255,0,.75))}
+.skin{fill:#22251f;stroke:#3a4034;stroke-width:1.4}
+.leader{stroke:#5a6350;stroke-width:1.3;stroke-dasharray:3 3;transition:stroke .3s,stroke-width .3s}
+.leader-dot{fill:#7c8770;transition:fill .3s}
+.tag{cursor:pointer}
+.tag rect{fill:#1c1c1c;stroke:#383838;stroke-width:1.2;transition:fill .3s,stroke .3s}
+.tag text{fill:#cfd4c6;font-size:13px;font-weight:800;text-anchor:middle;pointer-events:none;transition:fill .3s}
+.tag.active rect{fill:var(--lime);stroke:var(--lime)}
+.tag.active text{fill:#0c1200}
+g.link.active .leader{stroke:var(--lime);stroke-width:2.2;stroke-dasharray:none}
+g.link.active .leader-dot{fill:var(--lime)}
+.info{background:var(--card);border:1px solid rgba(200,255,0,.4);border-radius:22px;padding:17px;margin-top:14px}
+.info.flash{animation:flash .6s}
+.info-head{display:flex;align-items:baseline;justify-content:space-between}
+.info-head h3{font-size:20px;font-weight:900}
+.info-head h3 small{font-size:11px;letter-spacing:2px;color:var(--mut);margin-left:8px;text-transform:uppercase}
+.info-head .load{font-size:26px;font-weight:900;color:var(--lime);font-variant-numeric:tabular-nums}
+.info-head .load small{font-size:11px;color:var(--mut)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.info-grid div{background:#0e0e0e;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.info-grid small{font-size:11px;color:var(--mut)}
+.info-grid b{display:block;font-size:15px;margin-top:3px}
+.info p{color:var(--mut);font-size:13px;line-height:1.6;margin-top:12px}
+.info p b{color:var(--txt)}
+.info .go{margin-top:13px;width:100%;padding:13px;border-radius:14px;border:1px solid var(--lime);color:var(--lime);font-weight:900;font-size:14px;letter-spacing:1px;transition:all .25s}
+.info .go:active{background:var(--lime);color:#0c1200}
+.bars-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:19px 18px 12px;margin-top:14px}
+.bars-card h2{font-size:16px;font-weight:900;letter-spacing:1px}
+.bars-card .sub{font-size:12px;color:var(--mut);margin:5px 0 14px}
+.bar-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 8px;border-radius:14px;transition:background .3s}
+.bar-row.active{background:rgba(200,255,0,.09)}
+.bar-row .name{font-size:14px;font-weight:800;color:var(--mut);transition:color .3s}
+.bar-row.active .name{color:var(--lime)}
+.bar-track{height:12px;border-radius:99px;background:#222;overflow:hidden}
+.bar-fill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5d7a00,var(--lime-dim));transition:width 1s cubic-bezier(.2,.9,.25,1)}
+.bar-row.active .bar-fill{background:linear-gradient(90deg,var(--lime-dim),var(--lime));box-shadow:0 0 12px rgba(200,255,0,.55)}
+.bar-row .val{font-size:14px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.bar-row .val small{font-size:10px;color:var(--mut)}
+
+/* bottom nav + toast */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(394px,calc(100% - 36px));background:rgba(18,18,18,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:99px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;z-index:9}
+.nav button{padding:9px 0 7px;border-radius:99px;color:var(--mut);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .3s}
+.nav button svg{width:20px;height:20px}
+.nav button.on{background:var(--lime);color:#0c1200}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);background:var(--lime);color:#0c1200;font-size:13px;font-weight:800;padding:11px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.9,.25,1);z-index:10;white-space:nowrap;box-shadow:0 10px 28px rgba(200,255,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+      </div>
+      <div><b>STRONG</b><small>力量训练</small></div>
+    </div>
+    <button class="avatar" id="avatarBtn" aria-label="我的">吕</button>
+  </header>
+
+  <section class="hero">
+    <div class="date" id="todayLine">今日训练 · PUSH DAY</div>
+    <h1>推举日，<br>把重量<em>顶上去</em>。</h1>
+    <p>胸 · 肩 · 三头为主项，点动作卡可联动查看肌群详情。</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><small>已完成组数</small><b><span id="statSets">0</span><i id="statSetsTotal">/ 0 组</i></b></div>
+    <div class="stat"><small>训练容量</small><b><span id="statVolume">0</span><i>kg</i></b></div>
+    <div class="stat"><small>连续打卡</small><b>12<i>天</i></b></div>
+  </section>
+  <div class="progress-line"><i id="progressFill"></i></div>
+
+  <div class="seg" id="seg" data-tab="exercises" role="tablist">
+    <div class="seg-pill"></div>
+    <button class="on" data-tab="exercises" role="tab">Exercises</button>
+    <button data-tab="details" role="tab">Details</button>
+  </div>
+
+  <!-- Exercises -->
+  <section class="panel on" id="panel-exercises">
+    <div class="chips" id="chips"></div>
+    <div class="ex-list" id="exList"></div>
+    <button class="cta" id="startBtn"><span class="live"></span><span id="startLabel">开始训练</span><span class="timer" id="timer">00:00</span></button>
+  </section>
+
+  <!-- Details -->
+  <section class="panel" id="panel-details">
+    <div class="body-card">
+      <div class="body-title"><h2>肌群分布</h2><span>点人体或标签 · 当前 <b id="curMuscleName">胸部</b></span></div>
+      <svg class="body" viewBox="0 0 360 430" role="img" aria-label="人体肌肉图">
+        <!-- head / neck -->
+        <circle class="skin" cx="180" cy="36" r="21"/>
+        <path class="skin" d="M168 52 h24 l3 18 h-30 z"/>
+        <!-- shoulders -->
+        <ellipse class="muscle" data-muscle="shoulders" cx="133" cy="90" rx="25" ry="20" transform="rotate(-18 133 90)"/>
+        <ellipse class="muscle" data-muscle="shoulders" cx="227" cy="90" rx="25" ry="20" transform="rotate(18 227 90)"/>
+        <!-- chest -->
+        <path class="muscle" data-muscle="chest" d="M180 74 L146 80 Q136 96 140 114 Q158 126 180 120 Z"/>
+        <path class="muscle" data-muscle="chest" d="M180 74 L214 80 Q224 96 220 114 Q202 126 180 120 Z"/>
+        <!-- arms -->
+        <ellipse class="muscle" data-muscle="arms" cx="111" cy="138" rx="15" ry="33" transform="rotate(10 111 138)"/>
+        <ellipse class="muscle" data-muscle="arms" cx="249" cy="138" rx="15" ry="33" transform="rotate(-10 249 138)"/>
+        <ellipse class="muscle" data-muscle="arms" cx="95" cy="198" rx="12" ry="34" transform="rotate(8 95 198)"/>
+        <ellipse class="muscle" data-muscle="arms" cx="265" cy="198" rx="12" ry="34" transform="rotate(-8 265 198)"/>
+        <circle class="skin" cx="89" cy="240" r="10"/>
+        <circle class="skin" cx="271" cy="240" r="10"/>
+        <!-- core -->
+        <path class="muscle" data-muscle="core" d="M144 122 L160 128 L158 196 L146 202 Q138 160 144 122 Z"/>
+        <path class="muscle" data-muscle="core" d="M216 122 L200 128 L202 196 L214 202 Q222 160 216 122 Z"/>
+        <rect class="muscle" data-muscle="core" x="163" y="128" width="15" height="20" rx="5"/>
+        <rect class="muscle" data-muscle="core" x="182" y="128" width="15" height="20" rx="5"/>
+        <rect class="muscle" data-muscle="core" x="163" y="152" width="15" height="20" rx="5"/>
+        <rect class="muscle" data-muscle="core" x="182" y="152" width="15" height="20" rx="5"/>
+        <rect class="muscle" data-muscle="core" x="163" y="176" width="15" height="20" rx="5"/>
+        <rect class="muscle" data-muscle="core" x="182" y="176" width="15" height="20" rx="5"/>
+        <!-- pelvis -->
+        <path class="skin" d="M146 204 h68 l6 26 q-40 10 -80 0 z"/>
+        <!-- quads -->
+        <path class="muscle" data-muscle="quads" d="M148 232 L177 230 L175 306 Q162 314 152 306 Q143 268 148 232 Z"/>
+        <path class="muscle" data-muscle="quads" d="M212 232 L183 230 L185 306 Q198 314 208 306 Q217 268 212 232 Z"/>
+        <!-- calves -->
+        <ellipse class="muscle" data-muscle="calves" cx="162" cy="348" rx="16" ry="38"/>
+        <ellipse class="muscle" data-muscle="calves" cx="198" cy="348" rx="16" ry="38"/>
+        <ellipse class="skin" cx="160" cy="398" rx="17" ry="8"/>
+        <ellipse class="skin" cx="200" cy="398" rx="17" ry="8"/>
+        <!-- leader lines + labels -->
+        <g class="link" data-muscle="shoulders">
+          <path class="leader" d="M74 84 L104 88 L122 90"/><circle class="leader-dot" cx="124" cy="90" r="3.5"/>
+          <g class="tag" data-muscle="shoulders"><rect x="6" y="70" width="68" height="28" rx="14"/><text x="40" y="88">肩部</text></g>
+        </g>
+        <g class="link" data-muscle="core">
+          <path class="leader" d="M74 168 L118 168 L146 162"/><circle class="leader-dot" cx="148" cy="161" r="3.5"/>
+          <g class="tag" data-muscle="core"><rect x="6" y="154" width="68" height="28" rx="14"/><text x="40" y="172">核心</text></g>
+        </g>
+        <g class="link" data-muscle="calves">
+          <path class="leader" d="M74 348 L118 348 L143 348"/><circle class="leader-dot" cx="145" cy="348" r="3.5"/>
+          <g class="tag" data-muscle="calves"><rect x="6" y="334" width="68" height="28" rx="14"/><text x="40" y="352">小腿</text></g>
+        </g>
+        <g class="link" data-muscle="chest">
+          <path class="leader" d="M286 98 L248 98 L220 100"/><circle class="leader-dot" cx="218" cy="100" r="3.5"/>
+          <g class="tag" data-muscle="chest"><rect x="286" y="84" width="68" height="28" rx="14"/><text x="320" y="102">胸部</text></g>
+        </g>
+        <g class="link" data-muscle="arms">
+          <path class="leader" d="M286 182 L272 182 L264 190"/><circle class="leader-dot" cx="263" cy="192" r="3.5"/>
+          <g class="tag" data-muscle="arms"><rect x="286" y="168" width="68" height="28" rx="14"/><text x="320" y="186">手臂</text></g>
+        </g>
+        <g class="link" data-muscle="quads">
+          <path class="leader" d="M286 268 L238 268 L214 268"/><circle class="leader-dot" cx="212" cy="268" r="3.5"/>
+          <g class="tag" data-muscle="quads"><rect x="286" y="254" width="68" height="28" rx="14"/><text x="320" y="272">股四头</text></g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="info" id="infoCard">
+      <div class="info-head">
+        <h3><span id="infoName">胸部</span><small id="infoEn">Chest</small></h3>
+        <div class="load"><span id="infoLoad">86</span><small> % 负荷</small></div>
+      </div>
+      <div class="info-grid">
+        <div><small>本周组数</small><b id="infoSets">14 组</b></div>
+        <div><small>恢复状态</small><b id="infoRecovery">已恢复</b></div>
+        <div><small>上次训练</small><b id="infoLast">2 天前</b></div>
+      </div>
+      <p id="infoTip"></p>
+      <button class="go" id="infoGo">查看该肌群动作 →</button>
+    </div>
+
+    <div class="bars-card">
+      <h2>各肌群负荷</h2>
+      <div class="sub">近 7 天训练量占比 · 点任意一根与人体图联动</div>
+      <div id="bars"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>首页</button>
+  <button class="on" data-nav="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>训练</button>
+  <button data-nav="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-8"/></svg>数据</button>
+  <button data-nav="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>我的</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var MUSCLES = {
+  chest:     {name:"胸部",   en:"Chest",     load:86, sets:14, recovery:"已恢复",   last:"2 天前", filter:"chest", tip:"主项 <b>杠铃卧推</b> 保持 60kg 冲 4×8，末组留 1 次余力；下次可尝试 +2.5kg。"},
+  shoulders: {name:"肩部",   en:"Shoulders", load:72, sets:11, recovery:"恢复中",   last:"1 天前", filter:"shoulders", tip:"侧平举控制离心 3 秒，<b>不要耸肩借力</b>；推举重量先稳住再加。"},
+  arms:      {name:"手臂",   en:"Arms",      load:64, sets:10, recovery:"已恢复",   last:"3 天前", filter:"arms", tip:"二头与三头交替超级组，组间休息 <b>60 秒</b>，泵感优先于重量。"},
+  core:      {name:"核心",   en:"Core",      load:48, sets:8,  recovery:"已恢复",   last:"昨天",   filter:"core", tip:"绳索卷腹顶峰停顿 1 秒，配合 <b>平板支撑</b> 收尾，呼吸别憋死。"},
+  quads:     {name:"股四头", en:"Quads",     load:58, sets:9,  recovery:"恢复中",   last:"2 天前", filter:"legs", tip:"深蹲膝盖跟脚尖同向，<b>全程脚掌踩实</b>；腿日安排在推举日之后。"},
+  calves:    {name:"小腿",   en:"Calves",    load:35, sets:6,  recovery:"已恢复",   last:"4 天前", filter:"legs", tip:"站姿提踵底部充分拉伸，<b>慢起慢落</b>，每周至少练两次才跟得上。"}
+};
+var FILTERS = [
+  {key:"all", label:"全部"}, {key:"chest", label:"胸部"}, {key:"shoulders", label:"肩部"},
+  {key:"arms", label:"手臂"}, {key:"core", label:"核心"}, {key:"legs", label:"腿部"}
+];
+var exercises = [
+  {id:1, name:"杠铃卧推",       en:"Barbell Bench Press", muscle:"chest",     filter:"chest",     sets:4, reps:8,  weight:60,   unit:"kg", done:2},
+  {id:2, name:"上斜哑铃推举",   en:"Incline DB Press",    muscle:"chest",     filter:"chest",     sets:3, reps:10, weight:22.5, unit:"kg", done:0},
+  {id:3, name:"站姿杠铃推举",   en:"Overhead Press",      muscle:"shoulders", filter:"shoulders", sets:4, reps:6,  weight:35,   unit:"kg", done:1},
+  {id:4, name:"哑铃侧平举",     en:"Lateral Raise",       muscle:"shoulders", filter:"shoulders", sets:3, reps:14, weight:8,    unit:"kg", done:0},
+  {id:5, name:"绳索下压",       en:"Cable Pushdown",      muscle:"arms",      filter:"arms",      sets:3, reps:12, weight:25,   unit:"kg", done:0},
+  {id:6, name:"杠铃弯举",       en:"Barbell Curl",        muscle:"arms",      filter:"arms",      sets:3, reps:10, weight:20,   unit:"kg", done:0},
+  {id:7, name:"杠铃深蹲",       en:"Barbell Squat",       muscle:"quads",     filter:"legs",      sets:4, reps:6,  weight:80,   unit:"kg", done:0},
+  {id:8, name:"站姿提踵",       en:"Standing Calf Raise", muscle:"calves",    filter:"legs",      sets:4, reps:15, weight:40,   unit:"kg", done:0},
+  {id:9, name:"绳索卷腹",       en:"Cable Crunch",        muscle:"core",      filter:"core",      sets:3, reps:15, weight:30,   unit:"kg", done:0}
+];
+var state = {tab:"exercises", filter:"all", muscle:"chest", selectedEx:1, running:false, seconds:0, timerId:null};
+
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+}
+
+/* date line */
+(function(){
+  var d = new Date(), wk = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+  $("#todayLine").textContent = (d.getMonth()+1) + "月" + d.getDate() + "日 " + wk + " · PUSH DAY";
+})();
+
+/* ---- exercises ---- */
+function renderChips(){
+  $("#chips").innerHTML = FILTERS.map(function(f){
+    return '<button class="chip' + (state.filter===f.key ? " on" : "") + '" data-filter="' + f.key + '">' + f.label + "</button>";
+  }).join("");
+  $all("#chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){ state.filter = c.getAttribute("data-filter"); renderChips(); renderExercises(); });
+  });
+}
+function exCard(ex){
+  var dots = "";
+  for (var i=0;i<ex.sets;i++){
+    dots += '<button class="dot' + (i<ex.done ? " on" : "") + '" data-ex="' + ex.id + '" data-set="' + i + '">' +
+      (i<ex.done ? "✓ 第" + (i+1) + "组" : "第" + (i+1) + "组") + "</button>";
+  }
+  return '<article class="ex' + (state.selectedEx===ex.id ? " selected" : "") + (ex.done===ex.sets ? " done-all" : "") + '" data-card="' + ex.id + '">' +
+    '<button class="ex-head" data-pick="' + ex.id + '">' +
+      '<span class="ex-ico">' + MUSCLES[ex.muscle].name.slice(0,1) + "</span>" +
+      '<span class="ex-main"><h3>' + ex.name + '</h3><div class="en">' + ex.en + "</div></span>" +
+      '<span class="ex-tag">' + MUSCLES[ex.muscle].name + "</span>" +
+    "</button>" +
+    '<div class="ex-meta"><span><b>' + ex.sets + "</b> 组 × <b>" + ex.reps + "</b> 次</span>" +
+      '<span>已完成 <b>' + ex.done + "/" + ex.sets + "</b></span>" +
+      '<span class="stepper"><button data-step="-2.5" data-ex="' + ex.id + '" aria-label="减重量">−</button>' +
+      '<span class="w">' + ex.weight + " " + ex.unit + "</span>" +
+      '<button data-step="2.5" data-ex="' + ex.id + '" aria-label="加重量">+</button></span>' +
+    "</div>" +
+    '<div class="dots">' + dots + "</div>" +
+  "</article>";
+}
+function renderExercises(){
+  var list = exercises.filter(function(e){ return state.filter==="all" || e.filter===state.filter; });
+  $("#exList").innerHTML = list.length ? list.map(exCard).join("") : '<div class="empty">这个部位今天没有安排动作</div>';
+  $all("[data-pick]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var ex = findEx(+el.getAttribute("data-pick"));
+      state.selectedEx = ex.id;
+      selectMuscle(ex.muscle, false);
+      renderExercises();
+      toast("已选中「" + ex.name + "」· 切到 Details 看" + MUSCLES[ex.muscle].name);
+    });
+  });
+  $all(".dot").forEach(function(el){
+    el.addEventListener("click", function(){
+      var ex = findEx(+el.getAttribute("data-ex")), idx = +el.getAttribute("data-set");
+      ex.done = (ex.done === idx+1) ? idx : idx+1;
+      renderExercises(); renderStats();
+      if (ex.done === ex.sets) toast("「" + ex.name + "」全部组数完成 💪");
+    });
+  });
+  $all("[data-step]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var ex = findEx(+el.getAttribute("data-ex"));
+      ex.weight = Math.max(0, Math.round((ex.weight + parseFloat(el.getAttribute("data-step"))) * 10) / 10);
+      renderExercises(); renderStats();
+    });
+  });
+}
+function findEx(id){ return exercises.filter(function(e){ return e.id===id; })[0]; }
+function renderStats(){
+  var totalSets = 0, doneSets = 0, volume = 0;
+  exercises.forEach(function(e){
+    totalSets += e.sets; doneSets += e.done;
+    volume += e.weight * e.reps * e.done;
+  });
+  $("#statSets").textContent = doneSets;
+  $("#statSetsTotal").textContent = "/ " + totalSets + " 组";
+  $("#statVolume").textContent = volume.toLocaleString("zh-CN");
+  $("#progressFill").style.width = (totalSets ? Math.round(doneSets/totalSets*100) : 0) + "%";
+}
+
+/* ---- details: bars + muscle linkage ---- */
+function renderBars(){
+  var keys = Object.keys(MUSCLES).sort(function(a,b){ return MUSCLES[b].load - MUSCLES[a].load; });
+  $("#bars").innerHTML = keys.map(function(k){
+    var m = MUSCLES[k];
+    return '<button class="bar-row" data-bar="' + k + '">' +
+      '<span class="name">' + m.name + "</span>" +
+      '<span class="bar-track"><span class="bar-fill" data-val="' + m.load + '"></span></span>' +
+      '<span class="val">' + m.load + "<small>%</small></span></button>";
+  }).join("");
+  $all("[data-bar]").forEach(function(el){
+    el.addEventListener("click", function(){ selectMuscle(el.getAttribute("data-bar"), true); });
+  });
+}
+function growBars(){
+  var fills = $all(".bar-fill");
+  fills.forEach(function(f){ f.style.transitionDelay = "0ms"; f.style.width = "0%"; });
+  void $("#bars").offsetWidth;
+  fills.forEach(function(f, i){
+    f.style.transitionDelay = (i * 130) + "ms";
+    f.style.width = f.getAttribute("data-val") + "%";
+  });
+}
+function selectMuscle(key, flash){
+  if (!MUSCLES[key]) return;
+  state.muscle = key;
+  var m = MUSCLES[key];
+  $all(".muscle").forEach(function(el){ el.classList.toggle("active", el.getAttribute("data-muscle")===key); });
+  $all("g.link").forEach(function(el){ el.classList.toggle("active", el.getAttribute("data-muscle")===key); });
+  $all(".tag").forEach(function(el){ el.classList.toggle("active", el.getAttribute("data-muscle")===key); });
+  $all("[data-bar]").forEach(function(el){ el.classList.toggle("active", el.getAttribute("data-bar")===key); });
+  $("#curMuscleName").textContent = m.name;
+  $("#infoName").textContent = m.name;
+  $("#infoEn").textContent = m.en;
+  $("#infoLoad").textContent = m.load;
+  $("#infoSets").textContent = m.sets + " 组";
+  $("#infoRecovery").textContent = m.recovery;
+  $("#infoLast").textContent = m.last;
+  $("#infoTip").innerHTML = m.tip;
+  if (flash){
+    var card = $("#infoCard");
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  }
+}
+$all(".muscle").forEach(function(el){
+  el.addEventListener("click", function(){ selectMuscle(el.getAttribute("data-muscle"), true); });
+});
+$all(".tag").forEach(function(el){
+  el.addEventListener("click", function(){ selectMuscle(el.getAttribute("data-muscle"), true); });
+});
+$("#infoGo").addEventListener("click", function(){
+  state.filter = MUSCLES[state.muscle].filter;
+  renderChips(); renderExercises();
+  switchTab("exercises");
+  toast("已筛选" + MUSCLES[state.muscle].name + "相关动作");
+});
+
+/* ---- segmented switcher ---- */
+function switchTab(tab){
+  state.tab = tab;
+  var seg = $("#seg");
+  seg.setAttribute("data-tab", tab);
+  $all("#seg button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===tab); });
+  $("#panel-exercises").classList.toggle("on", tab==="exercises");
+  $("#panel-details").classList.toggle("on", tab==="details");
+  if (tab==="details") requestAnimationFrame(growBars);
+}
+$all("#seg button").forEach(function(b){
+  b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+});
+
+/* ---- workout timer ---- */
+function fmt(s){
+  var m = Math.floor(s/60), r = s%60;
+  return (m<10?"0":"") + m + ":" + (r<10?"0":"") + r;
+}
+$("#startBtn").addEventListener("click", function(){
+  state.running = !state.running;
+  this.classList.toggle("running", state.running);
+  $("#startLabel").textContent = state.running ? "训练中 · 点按暂停" : (state.seconds>0 ? "继续训练" : "开始训练");
+  if (state.running){
+    state.timerId = setInterval(function(){
+      state.seconds++;
+      $("#timer").textContent = fmt(state.seconds);
+    }, 1000);
+    toast("训练开始，组间记得补水");
+  } else {
+    clearInterval(state.timerId);
+    toast("已暂停 · 用时 " + fmt(state.seconds));
+  }
+});
+
+/* ---- bottom nav ---- */
+$all("#nav button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $all("#nav button").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    var k = b.getAttribute("data-nav");
+    if (k==="data") switchTab("details");
+    else if (k==="train") switchTab("exercises");
+    else toast(k==="home" ? "演示版 · 首页未展开" : "演示版 · 个人页未展开");
+  });
+});
+$("#avatarBtn").addEventListener("click", function(){ toast("吕晨雨 · 目标增肌 65kg"); });
+
+/* init */
+renderChips();
+renderExercises();
+renderStats();
+renderBars();
+selectMuscle("chest", false);
+</script>
+</body>
+</html>
