@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>步数 · 今日目标</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --orange:#ff6a00;--orange2:#ffa02e;--deep:#e04e00;
+    --ink:#2b1a10;--sub:#9a7b68;--card:#ffffff;--track:#ffe8d6;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#fff3e8 0%,#fffaf5 55%,#fff 100%);
+    color:var(--ink);min-height:100dvh;
+  }
+  .phone{max-width:430px;margin:0 auto;padding:22px 20px 34px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .hi{font-size:13px;color:var(--sub);letter-spacing:.04em}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--orange2),var(--orange));
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;
+    box-shadow:0 8px 18px rgba(255,106,0,.35)}
+  .date{font-size:13px;color:var(--sub);margin:2px 0 18px}
+  .date b{color:var(--deep)}
+
+  .ring-card{background:var(--card);border-radius:28px;padding:26px 20px 22px;text-align:center;
+    box-shadow:0 18px 40px rgba(224,78,0,.10),0 2px 8px rgba(43,26,16,.05)}
+  .ring-wrap{position:relative;width:248px;height:248px;margin:0 auto}
+  .ring-wrap svg{transform:rotate(-90deg);display:block}
+  .ring-bg{fill:none;stroke:var(--track);stroke-width:18}
+  .ring-fg{fill:none;stroke:url(#grad);stroke-width:18;stroke-linecap:round;
+    filter:drop-shadow(0 6px 10px rgba(255,106,0,.35))}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .ring-label{font-size:12px;color:var(--sub);letter-spacing:.22em;text-indent:.22em}
+  .steps-num{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .steps-unit{font-size:13px;color:var(--sub)}
+  .pct-pill{margin-top:10px;display:inline-flex;align-items:center;gap:6px;
+    background:#fff1e4;color:var(--deep);font-weight:800;font-size:14px;
+    padding:6px 14px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .pct-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+  .goal-line{margin-top:14px;font-size:13px;color:var(--sub)}
+  .goal-line b{color:var(--ink)}
+  .cheer{margin-top:6px;font-size:14px;font-weight:700;color:var(--deep);min-height:20px}
+
+  .goal-chips{display:flex;gap:8px;justify-content:center;margin-top:16px}
+  .chip{border:1.5px solid #ffd9bd;background:#fff;color:var(--sub);font-size:13px;font-weight:700;
+    padding:7px 16px;border-radius:999px;cursor:pointer;transition:all .25s;font-family:inherit}
+  .chip.on{background:linear-gradient(135deg,var(--orange2),var(--orange));border-color:transparent;color:#fff;
+    box-shadow:0 6px 14px rgba(255,106,0,.35)}
+  .chip:active{transform:scale(.95)}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:var(--card);border-radius:20px;padding:16px 8px;text-align:center;
+    box-shadow:0 10px 24px rgba(224,78,0,.07)}
+  .stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:11px;color:var(--sub);font-weight:600}
+  .stat .k{font-size:12px;color:var(--sub);margin-top:3px}
+
+  .week-card{background:var(--card);border-radius:28px;padding:22px 20px 16px;margin-top:14px;
+    box-shadow:0 18px 40px rgba(224,78,0,.10),0 2px 8px rgba(43,26,16,.05)}
+  .week-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+  .week-head h2{font-size:17px;font-weight:800}
+  .week-head span{font-size:12px;color:var(--sub)}
+  .week-head span b{color:var(--deep);font-variant-numeric:tabular-nums}
+  .chart{position:relative;height:168px;margin-top:14px}
+  .goal-dash{position:absolute;left:0;right:0;border-top:1.5px dashed #ffb37a;pointer-events:none}
+  .goal-dash i{position:absolute;right:0;top:-18px;font-size:10px;font-style:normal;color:#f08a3c;font-weight:700}
+  .bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);align-items:end}
+  .bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;
+    background:none;border:none;cursor:pointer;font-family:inherit;padding:0}
+  .bar-val{font-size:10px;font-weight:700;color:transparent;height:16px;font-variant-numeric:tabular-nums;transition:color .25s}
+  .bar-col.sel .bar-val{color:var(--deep)}
+  .bar{width:26px;border-radius:9px 9px 5px 5px;background:#ffdcc2;height:0;
+    transition:height .9s cubic-bezier(.22,1,.36,1),background .3s,box-shadow .3s,transform .2s}
+  .bar-col:active .bar{transform:scaleX(.88)}
+  .bar-col.today .bar{background:linear-gradient(180deg,var(--orange2),var(--orange));
+    box-shadow:0 8px 16px rgba(255,106,0,.35)}
+  .bar-col.sel:not(.today) .bar{background:linear-gradient(180deg,#ffb37a,#ff8a2a);
+    box-shadow:0 8px 16px rgba(255,138,42,.30)}
+  .bar-col.sel .bar{outline:2px solid rgba(224,78,0,.45);outline-offset:2px}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px}
+  .day{text-align:center;font-size:12px;color:var(--sub);font-weight:600;position:relative;padding-bottom:10px}
+  .day.sel{color:var(--deep);font-weight:800}
+  .day .today-dot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:50%;background:var(--orange);display:none}
+  .day.today .today-dot{display:block}
+  .hint{text-align:center;font-size:12px;color:#c4a48d;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div>
+      <div class="hi">下午好，继续动起来</div>
+      <h1>今日步数</h1>
+    </div>
+    <div class="avatar">步</div>
+  </header>
+  <p class="date" id="dateLine"></p>
+
+  <section class="ring-card">
+    <div class="ring-wrap">
+      <svg width="248" height="248" viewBox="0 0 248 248" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffa02e"/>
+            <stop offset="100%" stop-color="#ff5e00"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="124" cy="124" r="108"/>
+        <circle class="ring-fg" id="ringFg" cx="124" cy="124" r="108"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-label" id="ringLabel">今日步数</div>
+        <div class="steps-num" id="stepsNum">0</div>
+        <div class="steps-unit">步</div>
+        <div class="pct-pill"><span class="dot"></span><span id="pctText">已达成 0%</span></div>
+      </div>
+    </div>
+    <p class="goal-line">目标 <b id="goalText">10,000</b> 步 · 还差 <b id="remainText">—</b> 步</p>
+    <p class="cheer" id="cheer"></p>
+    <div class="goal-chips" id="goalChips">
+      <button class="chip" data-goal="8000">8,000</button>
+      <button class="chip on" data-goal="10000">10,000</button>
+      <button class="chip" data-goal="12000">12,000</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="v" id="distVal">0<small> km</small></div><div class="k">距离</div></div>
+    <div class="stat"><div class="v" id="kcalVal">0<small> kcal</small></div><div class="k">消耗</div></div>
+    <div class="stat"><div class="v" id="minVal">0<small> 分钟</small></div><div class="k">活动时长</div></div>
+  </section>
+
+  <section class="week-card">
+    <div class="week-head">
+      <h2>本周步数</h2>
+      <span>周均 <b id="avgVal">—</b> 步</span>
+    </div>
+    <div class="chart">
+      <div class="goal-dash" id="goalDash"><i>目标线</i></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <p class="hint">点任意一天，环形进度与数字会跟着切换</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WEEK = [
+    {name:"周一", steps:8420},
+    {name:"周二", steps:11236},
+    {name:"周三", steps:6930},
+    {name:"周四", steps:12480},
+    {name:"周五", steps:9765},
+    {name:"周六", steps:15320},
+    {name:"周日", steps:5210}
+  ];
+  var CHART_H = 132;          // 柱图可用高度 px（留出数值标签）
+  var MAX_SCALE = 16000;      // 柱高满刻度
+  var CIRC = 2 * Math.PI * 108;
+
+  var now = new Date();
+  var todayIdx = (now.getDay() + 6) % 7;   // 周一=0
+  var selIdx = todayIdx;
+  var goal = 10000;
+  var shownSteps = 0;                      // 当前动画显示值
+  var rafId = null;
+
+  var ringFg = document.getElementById("ringFg");
+  var stepsNum = document.getElementById("stepsNum");
+  var pctText = document.getElementById("pctText");
+  var remainText = document.getElementById("remainText");
+  var cheer = document.getElementById("cheer");
+  var ringLabel = document.getElementById("ringLabel");
+  var barsEl = document.getElementById("bars");
+  var daysEl = document.getElementById("days");
+
+  ringFg.style.strokeDasharray = CIRC.toFixed(2);
+  ringFg.style.strokeDashoffset = CIRC.toFixed(2);
+
+  function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+  function cheerFor(pct){
+    if (pct >= 120) return "超额完成，今天状态拉满";
+    if (pct >= 100) return "目标达成，漂亮";
+    if (pct >= 80)  return "就差一小段，散个步就到";
+    if (pct >= 50)  return "过半了，节奏不错";
+    if (pct >= 25)  return "动起来了，继续累积";
+    return "刚起步，先走五分钟";
+  }
+
+  // 环扫动与数字计数共用同一进度，严格同步
+  function animateTo(targetSteps){
+    if (rafId) cancelAnimationFrame(rafId);
+    var from = shownSteps;
+    var start = null, DUR = 1100;
+    function frame(ts){
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / DUR);
+      var cur = from + (targetSteps - from) * easeOutCubic(t);
+      shownSteps = cur;
+      var pct = cur / goal * 100;
+      var ringPct = Math.min(100, pct);
+      ringFg.style.strokeDashoffset = (CIRC * (1 - ringPct / 100)).toFixed(2);
+      stepsNum.textContent = fmt(cur);
+      pctText.textContent = "已达成 " + Math.round(pct) + "%";
+      document.getElementById("distVal").innerHTML = (cur * 0.00075).toFixed(1) + "<small> km</small>";
+      document.getElementById("kcalVal").innerHTML = fmt(cur * 0.04) + "<small> kcal</small>";
+      document.getElementById("minVal").innerHTML = fmt(cur / 110) + "<small> 分钟</small>";
+      if (t < 1) rafId = requestAnimationFrame(frame);
+      else rafId = null;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function renderMeta(){
+    var d = WEEK[selIdx];
+    var pct = d.steps / goal * 100;
+    ringLabel.textContent = (selIdx === todayIdx ? "今日步数" : d.name + "步数");
+    document.getElementById("goalText").textContent = fmt(goal);
+    remainText.textContent = d.steps >= goal ? "0" : fmt(goal - d.steps);
+    cheer.textContent = cheerFor(pct);
+    document.getElementById("goalDash").style.bottom =
+      (Math.min(goal, MAX_SCALE) / MAX_SCALE * CHART_H) + "px";
+  }
+
+  function buildChart(){
+    barsEl.innerHTML = ""; daysEl.innerHTML = "";
+    WEEK.forEach(function(d, i){
+      var col = document.createElement("button");
+      col.className = "bar-col" + (i === todayIdx ? " today" : "") + (i === selIdx ? " sel" : "");
+      col.setAttribute("aria-label", d.name + " " + d.steps + " 步");
+      col.innerHTML = '<span class="bar-val">' + fmt(d.steps) + '</span><span class="bar"></span>';
+      col.addEventListener("click", function(){ selectDay(i); });
+      barsEl.appendChild(col);
+
+      var day = document.createElement("div");
+      day.className = "day" + (i === todayIdx ? " today" : "") + (i === selIdx ? " sel" : "");
+      day.innerHTML = (i === todayIdx ? "今天" : d.name.replace("周", "")) +
+                      '<span class="today-dot"></span>';
+      daysEl.appendChild(day);
+    });
+    var avg = WEEK.reduce(function(s, d){ return s + d.steps; }, 0) / 7;
+    document.getElementById("avgVal").textContent = fmt(avg);
+  }
+
+  function riseBars(){
+    var cols = barsEl.children;
+    for (var i = 0; i < cols.length; i++){
+      (function(col, idx){
+        var bar = col.querySelector(".bar");
+        bar.style.transitionDelay = (idx * 90) + "ms";
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            bar.style.height = Math.max(6, WEEK[idx].steps / MAX_SCALE * CHART_H) + "px";
+          });
+        });
+      })(cols[i], i);
+    }
+  }
+
+  function refreshSelection(){
+    var cols = barsEl.children, days = daysEl.children;
+    for (var i = 0; i < 7; i++){
+      cols[i].classList.toggle("sel", i === selIdx);
+      days[i].classList.toggle("sel", i === selIdx);
+    }
+  }
+
+  function selectDay(i){
+    if (i === selIdx) { animateTo(WEEK[i].steps); return; }
+    selIdx = i;
+    refreshSelection();
+    renderMeta();
+    animateTo(WEEK[i].steps);
+  }
+
+  document.getElementById("goalChips").addEventListener("click", function(e){
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    goal = parseInt(btn.getAttribute("data-goal"), 10);
+    var chips = this.querySelectorAll(".chip");
+    chips.forEach(function(c){ c.classList.toggle("on", c === btn); });
+    renderMeta();
+    animateTo(WEEK[selIdx].steps);
+  });
+
+  var weekdays = ["日","一","二","三","四","五","六"];
+  document.getElementById("dateLine").innerHTML =
+    (now.getMonth() + 1) + "月" + now.getDate() + "日 · 星期" + weekdays[now.getDay()] +
+    " · <b>点周柱可回看任意一天</b>";
+
+  buildChart();
+  renderMeta();
+  riseBars();
+  animateTo(WEEK[todayIdx].steps);
+})();
+</script>
+</body>
+</html>
