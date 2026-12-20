@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitPulse 健身饮食</title>
+    <style>
+        :root {
+            --bg-color: #0c0c0e;
+            --card-bg: #16161a;
+            --card-bg-light: #1e1e24;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --accent-green: #30d158;
+            --accent-green-glow: rgba(48, 209, 88, 0.3);
+            --accent-orange: #ff9f0a;
+            --radius-lg: 28px;
+            --radius-md: 20px;
+            --radius-sm: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .phone-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 顶部状态栏与标题 */
+        .header {
+            padding: 50px 24px 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.1s forwards;
+        }
+
+        .user-info h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .user-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* 右上绿色圆形徽标 (点按切换) */
+        .mode-badge {
+            background: var(--card-bg-light);
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .mode-badge:active {
+            transform: scale(0.9);
+        }
+
+        .badge-text {
+            position: absolute;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-green);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        }
+
+        .badge-text.month {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        .mode-badge.is-month .badge-text.week {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+
+        .mode-badge.is-month .badge-text.month {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .mode-badge.is-month {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 15px var(--accent-green-glow);
+        }
+
+        /* 主体滚动区域 */
+        .content {
+            padding: 0 24px 120px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        /* 第一段入场动画卡片：黑大卡步数 */
+        .hero-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .hero-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .stat-group .number-display {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--text-main);
+            line-height: 1;
+            transition: all 0.5s ease;
+        }
+
+        .stat-group .unit {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* 进度环 */
+        .progress-ring-container {
+            width: 70px;
+            height: 70px;
+            position: relative;
+        }
+
+        .progress-ring {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .ring-bg {
+            stroke: rgba(255,255,255,0.08);
+        }
+
+        .ring-fill {
+            stroke: var(--accent-green);
+            stroke-dasharray: 188.4; /* 2 * pi * 30 */
+            stroke-dashoffset: 40;
+            transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s;
+        }
+
+        .ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-green);
+            transition: color 0.5s;
+        }
+
+        /* 第二段入场动画卡片：7根柱图可视化 */
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s forwards;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--card-bg-light);
+            padding: 4px 10px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .bars-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 120px;
+            padding-top: 10px;
+        }
+
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .bar-wrapper {
+            width: 10px;
+            height: 100px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            width: 100%;
+            background: var(--accent-green);
+            border-radius: 6px;
+            height: 50%;
+            transition: height 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.5s;
+            box-shadow: 0 0 10px var(--accent-green-glow);
+        }
+
+        .bar-col.active .bar-fill {
+            background: var(--text-main);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .bar-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .bar-col.active .bar-label {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        /* 第三段入场动画卡片：下方计划卡同步 */
+        .plan-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--accent-green);
+            transition: background 0.5s;
+        }
+
+        .plan-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .plan-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .plan-action {
+            background: var(--card-bg-light);
+            color: var(--text-main);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .plan-action:active {
+            transform: scale(0.9);
+        }
+
+        /* 悬浮胶囊导航 */
+        .floating-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(50px);
+            background: rgba(22, 22, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 24px;
+            border-radius: 40px;
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            z-index: 100;
+            opacity: 0;
+            animation: navFadeIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.5s forwards;
+            max-width: 380px;
+            width: calc(100% - 48px);
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.3s, transform 0.2s;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+
+        .nav-item:active {
+            transform: scale(0.9);
+        }
+
+        /* 动画关键帧 */
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            70% {
+                transform: translateY(-5px) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes navFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(60px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <!-- 顶部导航 -->
+        <div class="header">
+            <div class="user-info">
+                <h1>Hi, Alex 👋</h1>
+                <p>保持节奏，超越自我</p>
+            </div>
+            <!-- 右上绿色圆形徽标，点按切换周/月 -->
+            <div class="mode-badge" id="modeBadge" onclick="toggleMode()">
+                <span class="badge-text week">周</span>
+                <span class="badge-text month">月</span>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            
+            <!-- 第一段动画：黑大卡步数 -->
+            <div class="hero-card">
+                <div class="hero-header">
+                    <span class="hero-title" id="heroTitle">本周平均步数</span>
+                    <div class="live-dot"></div>
+                </div>
+                <div class="hero-body">
+                    <div class="stat-group">
+                        <div class="number-display" id="mainNumber">8,420</div>
+                        <span class="unit" id="mainUnit">目标 10,000 / 天</span>
+                    </div>
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" viewBox="0 0 70 70">
+                            <circle class="ring-bg" cx="35" cy="35" r="30"></circle>
+                            <circle class="ring-fill" id="ringFill" cx="35" cy="35" r="30"></circle>
+                        </svg>
+                        <div class="ring-text" id="ringText">84%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二段动画：7根柱图可视化 -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title" id="chartTitle">7日活跃趋势</span>
+                    <span class="chart-subtitle" id="chartSubtitle">周报</span>
+                </div>
+                <div class="bars-container" id="barsContainer">
+                    <!-- 动态生成 7 根柱图 -->
+                </div>
+            </div>
+
+            <!-- 第三段动画：下方计划卡同步 -->
+            <div class="plan-card" id="planCard">
+                <div class="plan-info">
+                    <h3 id="planTitle">燃脂核心训练 (第 4 天)</h3>
+                    <p id="planDesc">消耗约 450 千卡 · 建议下午进行</p>
+                </div>
+                <button class="plan-action">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- 悬浮胶囊导航 -->
+        <nav class="floating-nav">
+            <button class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                <span>首页</span>
+            </button>
+            <button class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+                <span>数据</span>
+            </button>
+            <button class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span>健康</span>
+            </button>
+            <button class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>我的</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        // 数据配置
+        const dataState = {
+            isMonth: false,
+            week: {
+                badge: "7",
+                heroTitle: "本周平均步数",
+                number: "8,420",
+                unit: "目标 10,000 / 天",
+                ringOffset: 30, // 84%
+                ringText: "84%",
+                chartTitle: "7日活跃趋势",
+                chartSubtitle: "周报",
+                bars: [
+                    { label: "一", height: 60, active: false },
+                    { label: "二", height: 85, active: false },
+                    { label: "三", height: 45, active: false },
+                    { label: "四", height: 95, active: true },
+                    { label: "五", height: 70, active: false },
+                    { label: "六", height: 90, active: false },
+                    { label: "日", height: 50, active: false }
+                ],
+                planTitle: "燃脂核心训练 (第 4 天)",
+                planDesc: "消耗约 450 千卡 · 建议下午进行"
+            },
+            month: {
+                badge: "30",
+                heroTitle: "本月综合均值",
+                number: "258,900",
+                unit: "累计总步数 (步)",
+                ringOffset: 15, // 92%
+                ringText: "92%",
+                chartTitle: "30日阶段概览",
+                chartSubtitle: "月报",
+                bars: [
+                    { label: "W1", height: 70, active: false },
+                    { label: "W2", height: 60, active: false },
+                    { label: "W3", height: 90, active: true },
+                    { label: "W4", height: 80, active: false }
+                ],
+                planTitle: "全月体能突破计划",
+                planDesc: "已完成 85% 阶段目标 · 状态极佳"
+            }
+        };
+
+        // 初始化渲染柱图
+        const barsContainer = document.getElementById('barsContainer');
+        const modeBadge = document.getElementById('modeBadge');
+        const heroTitle = document.getElementById('heroTitle');
+        const mainNumber = document.getElementById('mainNumber');
+        const mainUnit = document.getElementById('mainUnit');
+        const ringFill = document.getElementById('ringFill');
+        const ringText = document.getElementById('ringText');
+        const chartTitle = document.getElementById('chartTitle');
+        const chartSubtitle = document.getElementById('chartSubtitle');
+        const planTitle = document.getElementById('planTitle');
+        const planDesc = document.getElementById('planDesc');
+        const planCard = document.getElementById('planCard');
+
+        function renderBars(bars) {
+            barsContainer.innerHTML = '';
+            bars.forEach(bar => {
+                const col = document.createElement('div');
+                col.className = `bar-col ${bar.active ? 'active' : ''}`;
+                col.innerHTML = `
+                    <div class="bar-wrapper">
+                        <div class="bar-fill" style="height: ${bar.height}%"></div>
+                    </div>
+                    <span class="bar-label">${bar.label}</span>
+                `;
+                barsContainer.appendChild(col);
+            });
+        }
+
+        // 数字滚动动画模拟
+        function animateNumber(element, finalValue) {
+            element.style.transform = 'translateY(-10px)';
+            element.style.opacity = '0';
+            setTimeout(() => {
+                element.textContent = finalValue;
+                element.style.transform = 'translateY(10px)';
+                element.style.opacity = '1';
+                setTimeout(() => {
+                    element.style.transform = 'translateY(0)';
+                }, 50);
+            }, 150);
+        }
+
+        // 切换周/月联动逻辑
+        function toggleMode() {
+            dataState.isMonth = !dataState.isMonth;
+            const current = dataState.isMonth ? dataState.month : dataState.week;
+
+            // 1. 徽标状态切换
+            if (dataState.isMonth) {
+                modeBadge.classList.add('is-month');
+            } else {
+                modeBadge.classList.remove('is-month');
+            }
+
+            // 2. 大卡步数与进度环联动
+            heroTitle.textContent = current.heroTitle;
+            animateNumber(mainNumber, current.number);
+            mainUnit.textContent = current.unit;
+
+            // 环形进度条更新 (周周长约为 188.4)
+            const circumference = 188.4;
+            const offset = circumference - (current.ringOffset / 100) * circumference;
+            ringFill.style.strokeDashoffset = offset;
+            ringText.textContent = current.ringText;
+
+            // 3. 7根柱图与容器变形联动
+            chartTitle.textContent = current.chartTitle;
+            chartSubtitle.textContent = current.chartSubtitle;
+            renderBars(current.bars);
+
+            // 4. 下方计划卡同步
+            planCard.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                planTitle.textContent = current.planTitle;
+                planDesc.textContent = current.planDesc;
+                planCard.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        // 初始化加载默认周数据
+        renderBars(dataState.week.bars);
+    </script>
+</body>
+</html>
