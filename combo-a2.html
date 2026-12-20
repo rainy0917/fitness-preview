@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>综合版A2 · 联动动效</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--neon:#CCFF00;--ink:#111816;--green:#18b26b;--orange:#ff7a1a;--red:#ff4d2e;--mut:#8a938e;--spring:cubic-bezier(.34,1.56,.64,1)}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#e9ede9;color:var(--ink)}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:#fff;position:relative;padding:18px 18px 120px;overflow:hidden}
+h1{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#18b26b,#CCFF00);display:grid;place-items:center;font-size:20px;border:none;cursor:pointer}
+/* 入场三段错峰弹性 */
+@keyframes flipIn{from{transform:scale(.4) rotateX(-90deg);opacity:0}to{transform:scale(1) rotateX(0);opacity:1}}
+@keyframes riseIn{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes navIn{from{transform:translate(-50%,120px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.blackcard{background:var(--ink);color:#E0E0E0;border-radius:30px;padding:24px;margin-top:20px;position:relative;transform-origin:50% 100%;animation:flipIn .6s var(--spring) .15s both;perspective:800px}
+.rise{animation:riseIn .6s var(--spring) .4s both}
+.badge{position:absolute;top:-22px;right:22px;width:58px;height:58px;border-radius:50%;background:var(--neon);color:#111;border:none;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 10px 24px rgba(160,220,0,.45);transition:transform .5s var(--spring);z-index:3}
+.badge small{display:block;font-size:9px;font-weight:700}
+.badge.flip{transform:rotateY(360deg) scale(1.12)}
+.bignum{font-size:56px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.bignum em{font-style:normal;color:var(--neon);font-size:20px}
+.pct{color:var(--neon);font-weight:800;font-size:18px}
+.chartwrap{height:150px;margin-top:16px;position:relative}
+.bars{display:flex;align-items:flex-end;gap:10px;height:100%;transition:opacity .35s,transform .35s}
+.bar{flex:1;background:#2b3531;border-radius:10px 10px 4px 4px;position:relative;transition:height .7s var(--spring)}
+.bar.today{background:var(--neon);box-shadow:0 0 18px rgba(204,255,0,.55)}
+.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:#9fb0a6}
+.ringmode{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.7) rotate(-30deg);transition:.55s var(--spring);pointer-events:none}
+.blackcard.month .bars{opacity:0;transform:scale(.85) translateY(14px)}
+.blackcard.month .ringmode{opacity:1;transform:scale(1) rotate(0)}
+.plan{background:#F4F6F4;border-radius:28px;padding:20px;margin-top:34px}
+.plan b{font-size:20px}.plan p{color:var(--mut);font-size:13px;margin-top:4px}
+.plan .goal{font-size:30px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.tile{background:#F4F6F4;border-radius:24px;padding:18px;cursor:pointer;border:none;text-align:left;font:inherit}
+.tile .n{font-size:30px;font-weight:900}.tile .l{color:var(--mut);font-size:12px}
+.page{display:none}.page.on{display:block;animation:riseIn .45s var(--spring) both}
+/* 饮食 */
+.diethead{background:linear-gradient(160deg,#E8F5E9,#C8E6C9);border-radius:30px;padding:22px;margin-top:16px;text-align:center}
+.ring{width:170px;height:170px;margin:6px auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center}
+.ring .c b{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
+.ring .c span{color:var(--mut);font-size:12px}
+.trio{display:flex;justify-content:space-around;margin-top:8px}
+.trio div b{font-size:20px;font-variant-numeric:tabular-nums}.trio div span{display:block;color:var(--mut);font-size:11px}
+.macros{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.macro{background:#F4F6F4;border-radius:20px;padding:14px}
+.macro b{font-size:15px}.macro .v{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.track{height:7px;background:#e2e8e2;border-radius:99px;margin-top:8px;overflow:hidden}
+.fill{height:100%;border-radius:99px;width:0;transition:width .8s var(--spring)}
+.meal{background:#F4F6F4;border-radius:24px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.meal b{font-size:17px}.meal p{color:var(--mut);font-size:12px}
+.add{background:var(--ink);color:var(--neon);border:none;border-radius:99px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:44px}
+.cups{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cup{width:42px;height:52px;border-radius:8px 8px 14px 14px;border:2px solid #bcd8f5;background:#fff;cursor:pointer;position:relative;overflow:hidden;font-size:18px}
+.cup i{position:absolute;left:0;right:0;bottom:0;height:0;background:#4db2ff;transition:height .5s var(--spring)}
+.cup.full i{height:100%}
+.blind{background:linear-gradient(135deg,#fff3c4,#ffe08a);border-radius:28px;padding:20px;margin-top:16px;text-align:center}
+.box{font-size:64px;display:inline-block;cursor:pointer;background:none;border:none}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) scale(1.1)}75%{transform:rotate(10deg) scale(1.1)}}
+.box.shaking{animation:shake .45s ease-in-out 2}
+.blindres{display:none;background:#fff;border-radius:22px;padding:16px;margin-top:12px}
+.blindres.show{display:block;animation:pop .55s var(--spring) both}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.cta{background:var(--green);color:#fff;border:none;border-radius:99px;padding:13px 26px;font-weight:800;font-size:16px;cursor:pointer;min-height:48px;margin-top:10px}
+/* 断食 */
+.fast{background:var(--ink);color:#E0E0E0;border-radius:30px;padding:22px;margin-top:16px;text-align:center}
+.fast .ring .c b{color:#fff}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.fast.running .ring{animation:breathe 4s ease-in-out infinite}
+/* 训练 */
+.train{background:linear-gradient(170deg,#0c2b21,#123c2d);border-radius:30px;padding:20px;margin-top:16px;color:#eafff2}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:4px;position:relative}
+.seg button{flex:1;border:none;background:none;color:#cfe8da;font-weight:800;padding:11px;border-radius:99px;cursor:pointer;position:relative;z-index:2;transition:color .3s}
+.seg .thumb{position:absolute;top:4px;bottom:4px;width:calc(50% - 4px);background:var(--neon);border-radius:99px;transition:left .45s var(--spring)}
+.seg button.on{color:#111}
+.dates{display:flex;gap:9px;margin:18px 0;overflow-x:auto}
+.date{flex:0 0 52px;height:64px;border-radius:26px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#dff5e8;cursor:pointer;font-weight:800;transition:.35s var(--spring)}
+.date small{display:block;font-size:10px;opacity:.7}
+.date.on{background:var(--neon);color:#111;transform:scale(1.08)}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{border:1px solid rgba(255,255,255,.3);background:none;color:#eafff2;border-radius:99px;padding:9px 16px;cursor:pointer;transition:.3s}
+.slot.on{background:#fff;color:#0c2b21;font-weight:800}
+.slot:disabled{opacity:.28;text-decoration:line-through;cursor:not-allowed}
+.course{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border:2px solid transparent;border-radius:24px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:.35s var(--spring)}
+.course.sel{border-color:var(--neon);transform:scale(1.02)}
+.course .chk{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;color:#111;font-weight:900;transition:.35s var(--spring)}
+.course.sel .chk{background:var(--neon);border-color:var(--neon);transform:scale(1.15) rotate(360deg)}
+.course p{opacity:.75;font-size:12px}
+.fadeout{opacity:0;transform:translateY(16px)}
+/* 导航 */
+nav{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);width:min(382px,calc(100% - 48px));height:64px;background:var(--ink);border-radius:32px;display:flex;z-index:50;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:navIn .6s var(--spring) .6s both}
+nav button{flex:1;background:none;border:none;color:#9fb0a6;font-weight:800;font-size:14px;cursor:pointer;border-radius:32px;transition:.35s var(--spring)}
+nav button.on{color:#111;background:var(--neon);margin:6px;transform:scale(1.03)}
+/* 弹层与引导 */
+.sheet{position:fixed;inset:0;background:rgba(10,16,13,.55);display:none;place-items:end center;z-index:80}
+.sheet.on{display:grid}
+.sheet .in{background:#fff;width:min(430px,100%);border-radius:30px 30px 0 0;padding:22px;animation:riseIn .45s var(--spring) both;max-height:82vh;overflow:auto}
+.food{display:flex;justify-content:space-between;width:100%;padding:15px 4px;border:none;border-bottom:1px solid #eef1ee;background:none;font:inherit;cursor:pointer;text-align:left}
+.onboard{position:fixed;inset:0;background:#fff;z-index:90;display:none;padding:28px 22px}
+.onboard.on{display:block}
+.obstep{display:none;text-align:center;animation:riseIn .4s var(--spring) both}
+.obstep.on{display:block}
+.obstep h2{font-size:28px;margin:26px 0 8px}
+.choice{display:block;width:100%;padding:18px;margin-top:12px;border-radius:22px;border:2px solid #e4eae4;background:#F4F6F4;font:inherit;font-weight:800;font-size:17px;cursor:pointer;transition:.3s var(--spring)}
+.choice.on{border-color:var(--green);background:#e8f8ee;transform:scale(1.02)}
+.bubble{font-size:64px;font-weight:900;color:var(--green);margin:30px 0 6px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+.skip{position:absolute;top:20px;right:22px;background:none;border:none;color:var(--mut);font-size:15px;cursor:pointer}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-80px);background:var(--ink);color:var(--neon);padding:12px 22px;border-radius:99px;font-weight:800;z-index:99;transition:transform .5s var(--spring)}
+.toast.on{transform:translate(-50%,0)}
+</style></head><body>
+<div class="phone">
+ <div class="top"><div><h1 id="greet">早上好，晨雨</h1><p class="sub" id="dateline">增肌目标 · 今天也要吃够</p></div>
+ <button class="avatar" onclick="switchMember()" title="切换成员">🧑</button></div>
+
+ <!-- 首页 -->
+ <section class="page on" id="p-home">
+  <div class="blackcard" id="blackcard">
+   <button class="badge" id="badge" onclick="togglePeriod()"><span id="badgeN">7</span><small id="badgeT">本周</small></button>
+   <p style="color:#9fb0a6;font-size:13px" id="cardLabel">本周步数</p>
+   <div class="bignum"><span id="bigNum">0</span> <em>步</em></div>
+   <p>完成度 <span class="pct" id="pctNum">0%</span></p>
+   <div class="chartwrap">
+    <div class="bars" id="bars"></div>
+    <div class="ringmode"><svg width="140" height="140" viewBox="0 0 140 140">
+     <circle cx="70" cy="70" r="58" fill="none" stroke="#2b3531" stroke-width="13"/>
+     <circle id="monthRing" cx="70" cy="70" r="58" fill="none" stroke="#CCFF00" stroke-width="13" stroke-linecap="round" stroke-dasharray="364" stroke-dashoffset="364" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1s cubic-bezier(.34,1.56,.64,1)"/>
+     <text x="70" y="66" text-anchor="middle" fill="#fff" font-size="26" font-weight="900" id="ringPct">0%</text>
+     <text x="70" y="88" text-anchor="middle" fill="#9fb0a6" font-size="11">本月目标</text></svg></div>
+   </div>
+  </div>
+  <div class="rise">
+   <div class="plan"><b id="planTitle">本周计划 · 有氧运动</b><p id="planDesc">每天走够，碳水才有地方去</p>
+    <div class="goal"><span id="goalNum">0</span> 步</div></div>
+   <div class="grid">
+    <button class="tile" onclick="go('diet')"><div class="n" id="tileKcal">0</div><div class="l">今日剩余千卡 →</div></button>
+    <button class="tile" onclick="go('train')"><div class="n">背+肩</div><div class="l">今日训练 →</div></button>
+   </div>
+  </div>
+ </section>
+
+ <!-- 饮食 -->
+ <section class="page" id="p-diet">
+  <div class="diethead">
+   <b style="font-size:20px">今日热量</b>
+   <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">
+    <circle cx="85" cy="85" r="72" fill="none" stroke="#d7e8d7" stroke-width="13"/>
+    <circle id="kcalRing" cx="85" cy="85" r="72" fill="none" stroke="#18b26b" stroke-width="13" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452" style="transition:stroke-dashoffset .9s cubic-bezier(.34,1.56,.64,1),stroke .4s"/>
+   </svg><div class="c"><b id="remainNum">0</b><span>还能吃（千卡）</span></div></div>
+   <div class="trio">
+    <div><b id="inNum">0</b><span>已摄入</span></div>
+    <div><b id="outNum">340</b><span>已消耗</span></div>
+    <div><b id="targetNum">2600</b><span>目标</span></div>
+   </div>
+  </div>
+  <div class="macros" id="macros"></div>
+  <div id="meals"></div>
+  <div class="plan"><b>💧 喝水 <span id="waterNum">0</span>/8 杯</b><div class="cups" id="cups"></div></div>
+  <div class="blind"><b style="font-size:19px">🎁 食物盲盒</b><p style="color:#8a7a3a;font-size:13px;margin-top:4px">不知道吃什么？点盒子抽一餐</p>
+   <button class="box" id="blindBox" onclick="openBlind()">🎁</button>
+   <div class="blindres" id="blindRes"><div style="font-size:40px" id="blindEmoji">🍗</div>
+    <b id="blindName" style="font-size:19px"></b><p id="blindInfo" style="color:var(--mut);font-size:13px"></p>
+    <button class="cta" onclick="takeBlind()">就它了，记到午餐</button>
+    <button class="cta" style="background:#eee;color:#333" onclick="openBlind()">再抽一次</button></div>
+  </div>
+  <div class="fast" id="fastCard"><b style="font-size:19px">⏳ 轻断食 16:8</b>
+   <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">
+    <circle cx="85" cy="85" r="72" fill="none" stroke="#2b3531" stroke-width="13"/>
+    <circle id="fastRing" cx="85" cy="85" r="72" fill="none" stroke="#CCFF00" stroke-width="13" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452" style="transition:stroke-dashoffset .6s"/>
+   </svg><div class="c"><b id="fastTime" style="font-size:30px">16:00:00</b><span id="fastStage">准备开始</span></div></div>
+   <button class="cta" id="fastBtn" style="background:var(--neon);color:#111" onclick="toggleFast()">开始断食</button>
+  </div>
+ </section>
+
+ <!-- 训练 -->
+ <section class="page" id="p-train">
+  <div class="train">
+   <div class="seg"><div class="thumb" id="segThumb" style="left:4px"></div>
+    <button class="on" id="segA" onclick="seg(0)">力量训练</button>
+    <button id="segB" onclick="seg(1)">有氧课程</button></div>
+   <div class="dates" id="dates"></div>
+   <b>选择时段</b><div class="slots" id="slots" style="margin-top:10px"></div>
+   <div id="courses"></div>
+   <button class="cta" style="background:var(--neon);color:#111;width:100%" onclick="toast('已预约 · '+selCourse+' '+selSlot)">确认预约</button>
+  </div>
+ </section>
+
+ <!-- 我的 -->
+ <section class="page" id="p-me">
+  <div class="plan" style="margin-top:16px"><b id="meName">晨雨 · 增肌</b>
+   <p>身高 183cm · 目标 65kg</p>
+   <div class="goal"><span id="weightNum">62.4</span> kg</div>
+   <input type="range" min="55" max="75" step="0.1" value="62.4" oninput="weightSlide(this.value)">
+   <p>BMI <b id="bmiNum">18.6</b> · 指针随体重移动</p></div>
+  <div class="grid">
+   <button class="tile" onclick="showOnboard()"><div class="n">🧭</div><div class="l">重看新用户引导</div></button>
+   <button class="tile" onclick="switchMember()"><div class="n">👨‍👩‍👦</div><div class="l">切换家庭成员</div></button>
+  </div>
+ </div>
+</section>
+</div>
+
+<nav id="nav">
+ <button class="on" data-p="home" onclick="go('home')">首页</button>
+ <button data-p="diet" onclick="go('diet')">饮食</button>
+ <button data-p="train" onclick="go('train')">训练</button>
+ <button data-p="me" onclick="go('me')">我的</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="in">
+ <b style="font-size:20px" id="sheetTitle">记录一餐</b>
+ <div id="foodList"></div>
+ <button class="cta" style="background:#eee;color:#333;width:100%" onclick="closeSheet()">取消</button>
+</div></div>
+
+<div class="onboard" id="onboard">
+ <button class="skip" onclick="hideOnboard()">跳过</button>
+ <div class="obstep on" data-ob="0"><h2>你的目标是？</h2><p class="sub">一屏只问一件事</p>
+  <button class="choice" onclick="obPick(this)">💪 增肌</button>
+  <button class="choice" onclick="obPick(this)">🔥 减脂</button>
+  <button class="choice" onclick="obPick(this)">⚖️ 保持健康</button>
+  <button class="cta" style="width:100%" onclick="obNext(1)">下一步</button></div>
+ <div class="obstep" data-ob="1"><h2>你的身高</h2><div class="bubble"><span id="hNum">183</span><small style="font-size:22px"> cm</small></div>
+  <input type="range" min="140" max="200" value="183" oninput="document.getElementById('hNum').textContent=this.value">
+  <button class="cta" style="width:100%" onclick="obNext(2)">下一步</button></div>
+ <div class="obstep" data-ob="2"><h2>你的体重</h2><div class="bubble"><span id="wNum">62</span><small style="font-size:22px"> kg</small></div>
+  <input type="range" min="40" max="120" value="62" oninput="document.getElementById('wNum').textContent=this.value">
+  <button class="cta" style="width:100%" onclick="obNext(3)">下一步</button></div>
+ <div class="obstep" data-ob="3"><h2>平时活动量？</h2>
+  <button class="choice" onclick="obPick(this)">🪑 久坐办公</button>
+  <button class="choice" onclick="obPick(this)">🚶 经常走动</button>
+  <button class="choice" onclick="obPick(this)">🏃 每天训练</button>
+  <button class="cta" style="width:100%" onclick="obNext(4)">生成我的计划</button></div>
+ <div class="obstep" data-ob="4"><div style="font-size:80px;margin-top:60px">😊</div>
+  <h2>设置完成，迫不及待去运动啦</h2><p class="sub">每日目标 2600 千卡 · 蛋白 115g · 碳水 395g</p>
+  <button class="cta" style="width:100%" onclick="hideOnboard()">好的，开始</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var member=0,members=[{name:'晨雨',goal:'增肌',target:2600},{name:'妈妈',goal:'减脂',target:1600}];
+var state={intake:655,macros:[{n:'蛋白质',v:57,t:115,c:'#18b26b'},{n:'碳水',v:86,t:395,c:'#ff7a1a'},{n:'脂肪',v:39,t:76,c:'#e6b800'}],
+meals:[{n:'早餐',icon:'🌅',kcal:0,items:''},{n:'午餐',icon:'☀️',kcal:655,items:'牛排餐'},{n:'晚餐',icon:'🌙',kcal:0,items:''},{n:'加餐',icon:'🍎',kcal:0,items:''}]};
+var foods=[{n:'鸡胸肉饭',k:620,p:45,c:70,f:12,e:'🍗'},{n:'牛肉面',k:780,p:38,c:95,f:24,e:'🍜'},{n:'鸡蛋牛奶燕麦',k:540,p:28,c:68,f:16,e:'🥚'},{n:'三文鱼沙拉',k:460,p:34,c:22,f:26,e:'🐟'},{n:'大份炒饭加蛋',k:920,p:26,c:130,f:30,e:'🍚'}];
+var blindPool=foods.concat([{n:'卤肉饭',k:850,p:32,c:105,f:32,e:'🍛'}]),blindCur=null,curMeal=1;
+function roll(el,to,dur){dur=dur||800;var from=parseFloat(el.dataset.v||0),t0=performance.now();
+ function f(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=from+(to-from)*e;
+  el.textContent=Math.round(v).toLocaleString();if(p<1)requestAnimationFrame(f);else el.dataset.v=to}
+ requestAnimationFrame(f)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
+function go(p){document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)});window.scrollTo(0,0)}
+/* 首页周/月总开关：一次联动四处 */
+var month=false,weekBars=[6200,8100,5400,9200,7300,11000,9953];
+function drawBars(){$('bars').innerHTML=weekBars.map(function(v,i){
+ return '<div class="bar'+(i===6?' today':'')+'" style="height:0" data-h="'+Math.round(v/120)+'%"><span>'+'一二三四五六日'[i]+'</span></div>'}).join('');
+ setTimeout(function(){document.querySelectorAll('.bar').forEach(function(b,i){setTimeout(function(){b.style.height=b.dataset.h},i*70)})},60)}
+function togglePeriod(){month=!month;var card=$('blackcard'),badge=$('badge');
+ badge.classList.remove('flip');void badge.offsetWidth;badge.classList.add('flip');
+ card.classList.toggle('month',month);
+ setTimeout(function(){$('badgeN').textContent=month?'30':'7';$('badgeT').textContent=month?'本月':'本周'},220);
+ $('cardLabel').textContent=month?'本月步数':'本周步数';
+ roll($('bigNum'),month?325638:9953,1000);
+ roll($('pctNum'),month?62:78,1000);$('pctNum').dataset.v=month?62:78;
+ setTimeout(function(){$('pctNum').textContent=(month?62:78)+'%'},1000);
+ $('monthRing').style.strokeDashoffset=month?364*(1-.62):364;
+ roll($('ringPct'),month?62:0,1000);setTimeout(function(){$('ringPct').textContent=(month?62:0)+'%'},1000);
+ $('planTitle').textContent=month?'本月计划 · 有氧运动':'本周计划 · 有氧运动';
+ $('planDesc').textContent=month?'整月走够 52 万步，稳步增肌':'每天走够，碳水才有地方去';
+ roll($('goalNum'),month?525000:84000,1000)}
+/* 饮食联动 */
+function renderDiet(animate){var m=members[member],remain=m.target+340-state.intake;
+ $('targetNum').textContent=m.target;roll($('inNum'),state.intake);roll($('remainNum'),remain);
+ roll($('tileKcal'),remain);
+ var pct=Math.min(1,state.intake/(m.target+340));
+ var ring=$('kcalRing');ring.style.strokeDashoffset=452*(1-pct);
+ ring.style.stroke=remain<0?'#ff4d2e':(pct>.85?'#ff7a1a':'#18b26b');
+ $('macros').innerHTML=state.macros.map(function(x){
+  return '<div class="macro"><b style="color:'+x.c+'">'+x.n+'</b><div class="v">'+x.v+' / '+x.t+' g</div><div class="track"><div class="fill" data-w="'+Math.min(100,x.v/x.t*100)+'" style="background:'+x.c+'"></div></div></div>'}).join('');
+ setTimeout(function(){document.querySelectorAll('.fill').forEach(function(f){f.style.width=f.dataset.w+'%'})},50);
+ $('meals').innerHTML=state.meals.map(function(x,i){
+  return '<div class="meal"><div><b>'+x.icon+' '+x.n+'</b><p>'+(x.items||'还没记录')+' · '+x.kcal+' 千卡</p></div><button class="add" onclick="openSheet('+i+')">+ 记录</button></div>'}).join('')}
+function openSheet(i){curMeal=i;$('sheetTitle').textContent='记录到'+state.meals[i].n;
+ $('foodList').innerHTML=foods.map(function(f,j){return '<button class="food" onclick="addFood('+j+')"><span>'+f.e+' '+f.n+'</span><b>'+f.k+' 千卡</b></button>'}).join('');
+ $('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+function addFoodObj(f,meal){state.intake+=f.k;state.meals[meal].kcal+=f.k;
+ state.meals[meal].items=(state.meals[meal].items?state.meals[meal].items+'、':'')+f.n;
+ state.macros[0].v+=f.p;state.macros[1].v+=f.c;state.macros[2].v+=f.f;renderDiet(true)}
+function addFood(j){addFoodObj(foods[j],curMeal);closeSheet();toast('已记录 '+foods[j].n)}
+/* 饮水杯阵列 */
+var water=3;function drawCups(){$('cups').innerHTML='';for(var i=0;i<8;i++){(function(i){
+ var b=document.createElement('button');b.className='cup'+(i<water?' full':'');b.innerHTML='<i></i>💧';
+ b.onclick=function(){water=(water===i+1)?i:i+1;drawCups();$('waterNum').textContent=water;
+  if(water===8)toast('🎉 今天喝够水了')};$('cups').appendChild(b)})(i)}$('waterNum').textContent=water}
+/* 盲盒 */
+function openBlind(){var box=$('blindBox');box.classList.remove('shaking');void box.offsetWidth;box.classList.add('shaking');
+ $('blindRes').classList.remove('show');
+ setTimeout(function(){blindCur=blindPool[Math.floor(Math.random()*blindPool.length)];
+  $('blindEmoji').textContent=blindCur.e;$('blindName').textContent=blindCur.n;
+  $('blindInfo').textContent=blindCur.k+' 千卡 · 蛋白 '+blindCur.p+'g · 碳水 '+blindCur.c+'g';
+  $('blindRes').classList.add('show')},900)}
+function takeBlind(){if(!blindCur)return;addFoodObj(blindCur,1);toast('盲盒已记到午餐 🎉');go('diet')}
+/* 断食：一状态驱动四处 */
+var fast={on:false,sec:16*3600,timer:null};
+function fastRender(){var s=fast.sec,h=String(Math.floor(s/3600)).padStart(2,'0'),mi=String(Math.floor(s%3600/60)).padStart(2,'0'),se=String(s%60).padStart(2,'0');
+ $('fastTime').textContent=h+':'+mi+':'+se;
+ var done=1-s/(16*3600);$('fastRing').style.strokeDashoffset=452*(1-done);
+ $('fastStage').textContent=!fast.on?'准备开始':done<.25?'消化中':done<.5?'燃脂启动':done<.75?'深度燃脂':'即将完成 🎉';
+ $('fastBtn').textContent=fast.on?'暂停断食':'开始断食';
+ $('fastCard').classList.toggle('running',fast.on)}
+function toggleFast(){fast.on=!fast.on;
+ if(fast.on){fast.timer=setInterval(function(){if(fast.sec>0){fast.sec--;fastRender()}else{clearInterval(fast.timer);fast.on=false;fastRender();toast('断食完成 🎉')}},1000)}
+ else clearInterval(fast.timer);fastRender()}
+/* 训练联动 */
+var selCourse='背+肩力量',selSlot='18:00',segMode=0;
+var courseData=[[{n:'背+肩力量',d:'55分钟 · K3 · 320千卡'},{n:'胸+三头',d:'50分钟 · K3 · 300千卡'},{n:'腿部轰炸',d:'60分钟 · K4 · 420千卡'}],
+[{n:'燃脂跑 5km',d:'32分钟 · 380千卡'},{n:'跳绳间歇',d:'20分钟 · 260千卡'},{n:'动感单车',d:'45分钟 · 450千卡'}]];
+function seg(m){segMode=m;$('segThumb').style.left=m?'calc(50% + 0px)':'4px';
+ $('segA').classList.toggle('on',!m);$('segB').classList.toggle('on',!!m);drawCourses(true)}
+function drawCourses(anim){var box=$('courses');
+ if(anim){box.classList.add('fadeout');setTimeout(function(){box.classList.remove('fadeout')},60)}
+ box.innerHTML=courseData[segMode].map(function(c){
+  return '<div class="course'+(c.n===selCourse?' sel':'')+'" onclick="pickCourse(this,\''+c.n+'\')"><div><b>'+c.n+'</b><p>'+c.d+'</p></div><div class="chk">'+(c.n===selCourse?'✓':'')+'</div></div>'}).join('')}
+function pickCourse(el,n){selCourse=n;drawCourses(false)}
+var selDate=3;function drawDates(){var days=['一','二','三','四','五','六','日'];
+ $('dates').innerHTML=days.map(function(d,i){return '<button class="date'+(i===selDate?' on':'')+'" onclick="pickDate('+i+')"><small>周'+d+'</small>'+(15+i)+'</button>'}).join('');drawSlots()}
+function drawSlots(){var slots=['07:00','12:00','18:00','20:00'];
+ var disabled=selDate<3?slots.length:selDate===3?2:0;
+ $('slots').innerHTML=slots.map(function(s,i){
+  return '<button class="slot'+(s===selSlot?' on':'')+'" '+(i<disabled?'disabled':'')+' onclick="pickSlot(\''+s+'\')">'+s+'</button>'}).join('')}
+function pickDate(i){selDate=i;drawDates()}
+function pickSlot(s){selSlot=s;drawSlots()}
+/* 成员与体重 */
+function switchMember(){member=1-member;var m=members[member];
+ $('greet').textContent='早上好，'+m.name;$('dateline').textContent=m.goal+'目标 · 每日 '+m.target+' 千卡';
+ $('meName').textContent=m.name+' · '+m.goal;renderDiet(true);toast('已切换到'+m.name)}
+function weightSlide(v){$('weightNum').textContent=Number(v).toFixed(1);
+ $('bmiNum').textContent=(v/(1.83*1.83)).toFixed(1)}
+/* 引导 */
+function showOnboard(){$('onboard').classList.add('on');obNext(0)}
+function hideOnboard(){$('onboard').classList.remove('on')}
+function obNext(n){document.querySelectorAll('.obstep').forEach(function(s){s.classList.toggle('on',+s.dataset.ob===n)})}
+function obPick(el){el.parentNode.querySelectorAll('.choice').forEach(function(c){c.classList.remove('on')});el.classList.add('on')}
+drawBars();renderDiet(false);drawCups();fastRender();drawDates();drawCourses(false);
+roll($('bigNum'),9953,1000);roll($('pctNum'),78,1000);setTimeout(function(){$('pctNum').textContent='78%'},1000);
+roll($('goalNum'),84000,1000);
+</script></body></html>
