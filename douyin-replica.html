@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>力量 · 健身+饮食（抖音复刻演示）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:#0d0d0f;position:relative;padding-bottom:86px}
+.page{display:none;padding:18px 16px 8px}.page.on{display:block}
+h1{font-size:26px;font-weight:900;letter-spacing:.5px}
+.sub{color:#8a8a92;font-size:12px;margin-top:4px}
+.seg{display:flex;background:#1c1c20;border-radius:999px;padding:4px;margin:18px 0 16px}
+.seg button{flex:1;border:0;background:transparent;color:#9a9aa2;font-size:15px;font-weight:700;padding:11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#c8102e;color:#fff}
+.hero{background:linear-gradient(135deg,#7a0a1e,#c8102e 55%,#5c0716);border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.hero .tag{font-size:12px;color:#ffd7dd;letter-spacing:2px}
+.hero h2{font-size:40px;font-weight:900;margin:6px 0 2px}
+.hero p{color:#f3c3ca;font-size:13px}
+.hero .body{position:absolute;right:6px;bottom:0;height:170px;opacity:.95}
+.start{margin-top:18px;background:#fff;color:#111;border:0;border-radius:999px;padding:13px 30px;font-size:16px;font-weight:900;cursor:pointer;position:relative;z-index:2}
+.meta{display:flex;gap:10px;margin-top:14px}
+.meta div{flex:1;background:#17171b;border-radius:16px;padding:13px;text-align:center}
+.meta b{font-size:19px;display:block}.meta span{color:#8a8a92;font-size:11px}
+.sec{font-size:18px;font-weight:900;margin:22px 0 12px}
+.row{background:#17171b;border-radius:18px;padding:15px 16px;display:flex;align-items:center;gap:13px;margin-bottom:10px;cursor:pointer}
+.row .ic{width:46px;height:46px;border-radius:13px;background:#2a0d13;color:#ff4d67;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex:none}
+.row h3{font-size:16px}.row p{color:#8a8a92;font-size:12px;margin-top:3px}
+.row .go{margin-left:auto;color:#55555e;font-size:20px}
+.done{color:#ff4d67!important;font-weight:700}
+.ringwrap{background:#17171b;border-radius:22px;padding:22px;display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:30px;font-weight:900}.ring .c span{color:#8a8a92;font-size:11px}
+.macros{flex:1}.macros div{margin-bottom:12px;font-size:13px}
+.macros i{display:block;height:5px;border-radius:3px;background:#2a2a30;margin-top:5px;overflow:hidden}
+.macros i em{display:block;height:100%;border-radius:3px}
+.meal{background:#17171b;border-radius:18px;padding:16px;margin-bottom:10px}
+.meal header{display:flex;align-items:center}.meal h3{font-size:16px}
+.meal .kcal{color:#8a8a92;font-size:12px;margin-left:8px}
+.add{margin-left:auto;background:transparent;border:1px solid #c8102e;color:#ff4d67;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:36px}
+.food{display:flex;justify-content:space-between;color:#cfcfd6;font-size:14px;padding:9px 0 0}
+.planhead{border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#3a3a42,#141416 60%);padding:22px;position:relative}
+.planhead h2{font-size:32px;font-weight:900}.planhead p{color:#b9b9c2;font-size:13px;margin-top:6px;max-width:65%}
+.planhead .body{position:absolute;right:0;bottom:0;height:190px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#17171b;border-radius:18px;padding:16px;cursor:pointer}
+.card .ic{font-size:26px}.card h3{font-size:15px;margin-top:8px}.card p{color:#8a8a92;font-size:12px;margin-top:3px}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(16,16,19,.96);border-top:1px solid #26262c;display:flex;padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:20}
+.tabbar button{flex:1;background:none;border:0;color:#777780;font-size:11px;cursor:pointer}
+.tabbar button b{display:block;font-size:21px;margin-bottom:2px}
+.tabbar button.on{color:#ff2e4d}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:40}
+.sheet.on{display:block}
+.panel{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;max-height:92vh;overflow:auto;background:#141417;border-radius:26px 26px 0 0;padding:22px 18px 34px}
+.panel h2{font-size:24px;font-weight:900}
+.x{float:right;background:#232329;border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.tabs{display:flex;gap:20px;margin:16px 0;border-bottom:1px solid #26262c}
+.tabs button{background:none;border:0;color:#8a8a92;font-size:15px;font-weight:700;padding:0 0 10px;cursor:pointer}
+.tabs button.on{color:#fff;border-bottom:3px solid #c8102e}
+.model{background:radial-gradient(circle at 50% 35%,#33121a,#17171b 70%);border-radius:20px;text-align:center;padding:14px}
+.model svg{height:250px}
+.desc{color:#c9c9d1;font-size:14px;line-height:1.7;margin:16px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips span{background:#2a0d13;color:#ff8fa0;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700}
+.bigbtn{width:100%;background:#c8102e;color:#fff;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:900;cursor:pointer;margin-top:8px}
+.bigbtn.ghost{background:#232329}
+.train{text-align:center;padding-top:8px}
+.train .prog{height:6px;background:#2a2a30;border-radius:3px;overflow:hidden;margin:16px 0 26px}
+.train .prog em{display:block;height:100%;background:#c8102e;transition:width .3s}
+.train h2{font-size:34px;font-weight:900}
+.timer{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;margin:18px 0 4px}
+.sets{color:#8a8a92;margin-bottom:24px}
+.btnrow{display:flex;gap:10px}.btnrow button{flex:1}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#fff;color:#111;border-radius:999px;padding:11px 20px;font-weight:800;font-size:14px;display:none;z-index:60;white-space:nowrap}
+</style></head><body>
+<div class="phone">
+ <!-- 今日 -->
+ <section class="page on" id="p-today">
+  <h1>今日</h1><div class="sub">12月21日 · 星期一 · 增肌期</div>
+  <div class="seg"><button class="on" id="seg-train" onclick="seg('train')">训练</button><button id="seg-food" onclick="seg('food')">饮食</button></div>
+  <div id="view-train">
+   <div class="hero"><div class="tag">TODAY · PUSH DAY</div><h2>背 + 肩</h2><p>引体向上 · 杠铃划船 · 推举</p>
+    <svg class="body" viewBox="0 0 100 200"><circle cx="50" cy="18" r="13" fill="#2b2b31"/><path d="M28 38 Q50 28 72 38 L78 92 L64 92 L62 150 L56 196 L44 196 L38 150 L36 92 L22 92 Z" fill="#2b2b31"/><path d="M30 42 Q50 34 70 42 L74 84 Q50 74 26 84 Z" fill="#ff2e4d"/><circle cx="31" cy="52" r="10" fill="#ff2e4d"/><circle cx="69" cy="52" r="10" fill="#ff2e4d"/></svg>
+    <button class="start" onclick="startTrain()">开始训练</button></div>
+   <div class="meta"><div><b>6</b><span>动作</span></div><div><b>58 分钟</b><span>预计时长</span></div><div><b>420</b><span>预计消耗 kcal</span></div></div>
+   <div class="sec">今日动作</div><div id="todayList"></div>
+  </div>
+  <div id="view-food" style="display:none">
+   <div class="ringwrap"><div class="ring">
+     <svg width="132" height="132"><circle cx="66" cy="66" r="58" fill="none" stroke="#2a2a30" stroke-width="11"/><circle id="ringArc" cx="66" cy="66" r="58" fill="none" stroke="#c8102e" stroke-width="11" stroke-linecap="round" stroke-dasharray="364" stroke-dashoffset="364"/></svg>
+     <div class="c"><b id="remain">2600</b><span>还能吃 kcal</span></div></div>
+    <div class="macros" id="macros"></div></div>
+   <div class="sec">餐次</div><div id="meals"></div>
+  </div>
+ </section>
+ <!-- 计划 -->
+ <section class="page" id="p-plan">
+  <h1>计划</h1><div class="sub">跟着计划练，不用想今天练什么</div>
+  <div class="planhead" style="margin-top:18px"><h2>热门三分离</h2><p>推 / 拉 / 腿 三天一循环，适合增肌进阶</p>
+   <svg class="body" viewBox="0 0 100 200"><circle cx="50" cy="18" r="13" fill="#3d3d46"/><path d="M28 38 Q50 28 72 38 L78 92 L64 92 L62 150 L56 196 L44 196 L38 150 L36 92 L22 92 Z" fill="#3d3d46"/><path d="M32 44 Q50 36 68 44 L70 78 Q50 70 30 78 Z" fill="#c8102e"/></svg>
+   <button class="start" onclick="toast('已加入三分离计划')">开始计划</button></div>
+  <div class="meta"><div><b>每周 3 练</b><span>训练频次</span></div><div><b>55-75 分钟</b><span>单次时长</span></div><div><b>3 个板块</b><span>推 · 拉 · 腿</span></div></div>
+  <div class="sec">计划中的训练</div><div id="planList"></div>
+ </section>
+ <!-- 动作库 -->
+ <section class="page" id="p-lib">
+  <h1>动作库</h1><div class="sub">点开看肌群、要领和历史记录</div>
+  <div class="grid" id="libGrid" style="margin-top:18px"></div>
+ </section>
+ <!-- 我的 -->
+ <section class="page" id="p-me">
+  <h1>我的</h1><div class="sub">晨雨 · 183cm · 目标 65kg</div>
+  <div class="meta" style="margin-top:18px"><div><b>62.4</b><span>体重 kg</span></div><div><b>7 天</b><span>连续打卡</span></div><div><b>970</b><span>总训练分钟</span></div></div>
+  <div class="sec">本周</div>
+  <div class="row"><div class="ic">背</div><div><h3>背 + 肩</h3><p>今天 · 计划中</p></div><div class="go">›</div></div>
+  <div class="row"><div class="ic">腿</div><div><h3>腿 + 核心</h3><p>周三 · 计划中</p></div><div class="go">›</div></div>
+  <div class="row"><div class="ic">✓</div><div><h3 class="done">胸 + 三头</h3><p>周六 · 已完成 52 分钟</p></div><div class="go">›</div></div>
+ </section>
+ <nav class="tabbar">
+  <button class="on" data-p="today" onclick="tab('today',this)"><b>◆</b>今日</button>
+  <button data-p="plan" onclick="tab('plan',this)"><b>▦</b>计划</button>
+  <button data-p="lib" onclick="tab('lib',this)"><b>☰</b>动作库</button>
+  <button data-p="me" onclick="tab('me',this)"><b>●</b>我的</button>
+ </nav>
+</div>
+
+<!-- 动作详情 -->
+<div class="sheet" id="detail"><div class="panel">
+ <button class="x" onclick="closeSheet('detail')">✕</button><h2 id="dName"></h2>
+ <div class="tabs"><button class="on">关于</button><button onclick="toast('历史记录：上次 4 组 × 8 次')">历史记录</button><button onclick="toast('进度：近4周 +2.5kg')">进度记录</button><button onclick="toast('排行榜演示')">排行榜</button></div>
+ <div class="model"><svg viewBox="0 0 100 200"><circle cx="50" cy="18" r="13" fill="#3d3d46"/><path d="M28 38 Q50 28 72 38 L78 92 L64 92 L62 150 L56 196 L44 196 L38 150 L36 92 L22 92 Z" fill="#3d3d46"/><path id="dMuscle" d="M30 42 Q50 34 70 42 L74 84 Q50 74 26 84 Z" fill="#ff2e4d"/></svg>
+ <div style="color:#8a8a92;font-size:12px">目标肌群标红 · 3D 模型占位</div></div>
+ <p class="desc" id="dDesc"></p><div class="chips" id="dChips"></div>
+ <button class="bigbtn" onclick="closeSheet('detail');startTrain()">开始训练</button>
+</div></div>
+
+<!-- 记录食物 -->
+<div class="sheet" id="foodSheet"><div class="panel">
+ <button class="x" onclick="closeSheet('foodSheet')">✕</button><h2 id="fTitle">记录</h2>
+ <div class="sub" style="margin:6px 0 16px">点选食物加入，热量实时更新</div><div id="foodList"></div>
+</div></div>
+
+<!-- 训练进行 -->
+<div class="sheet" id="trainSheet"><div class="panel train">
+ <button class="x" onclick="endTrain(false)">✕</button>
+ <div class="sub" id="tStep"></div><div class="prog"><em id="tBar"></em></div>
+ <h2 id="tName"></h2><div class="timer" id="tTime">00:00</div><div class="sets" id="tSets"></div>
+ <div class="btnrow"><button class="bigbtn ghost" id="tPause" onclick="pauseTrain()">暂停</button>
+ <button class="bigbtn" onclick="nextEx()">完成这个动作</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+var EX=[
+ {n:"引体向上",m:"背阔肌",eq:"单杠",s:"4 组 × 8 次",d:"双手正握略宽于肩，肩胛下沉后拉起身体，下巴过杠，控制下放。避免借力摆动。"},
+ {n:"杠铃划船",m:"背阔肌 · 斜方肌",eq:"杠铃",s:"4 组 × 10 次",d:"俯身约45度，杠铃沿大腿拉向肚脐，顶峰收缩1秒，腰背保持平直。"},
+ {n:"高位下拉",m:"背阔肌",eq:"龙门架",s:"3 组 × 12 次",d:"宽握下拉至锁骨，肘部向身体两侧下压，感受背阔肌发力。"},
+ {n:"坐姿推举",m:"三角肌前束",eq:"哑铃",s:"4 组 × 10 次",d:"哑铃推至头顶上方，核心收紧，不要过度反弓腰部。"},
+ {n:"侧平举",m:"三角肌中束",eq:"哑铃",s:"3 组 × 15 次",d:"肘微屈向两侧抬至肩高，小拇指略朝上，慢放控制。"},
+ {n:"面拉",m:"三角肌后束",eq:"绳索",s:"3 组 × 15 次",d:"绳索拉向面部两侧，肩胛后缩，改善圆肩体态。"}];
+var FOODS=[{n:"米饭 1碗",k:232,p:5,c:52,f:1},{n:"鸡胸肉 150g",k:248,p:46,c:0,f:5},{n:"鸡蛋 2个",k:144,p:13,c:1,f:10},{n:"牛奶 250ml",k:163,p:8,c:12,f:9},{n:"牛肉面 1碗",k:650,p:32,c:85,f:20},{n:"香蕉 1根",k:105,p:1,c:27,f:0}];
+var MEALS=[{n:"早餐",items:[]},{n:"午餐",items:[]},{n:"晚餐",items:[]},{n:"加餐",items:[]}];
+var GOAL=2600,curMeal=0,tIdx=0,tSec=0,tTimer=null,tRun=false;
+function $(id){return document.getElementById(id)}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTimeout(function(){e.style.display="none"},1900)}
+function tab(p,btn){document.querySelectorAll(".page").forEach(function(e){e.classList.remove("on")});$("p-"+p).classList.add("on");
+ document.querySelectorAll(".tabbar button").forEach(function(e){e.classList.remove("on")});btn.classList.add("on");window.scrollTo(0,0)}
+function seg(v){$("seg-train").classList.toggle("on",v==="train");$("seg-food").classList.toggle("on",v==="food");
+ $("view-train").style.display=v==="train"?"block":"none";$("view-food").style.display=v==="food"?"block":"none"}
+function closeSheet(id){$(id).classList.remove("on")}
+function openDetail(i){var e=EX[i];$("dName").textContent=e.n;$("dDesc").textContent=e.d;
+ $("dChips").innerHTML="<span>主要肌群："+e.m+"</span><span>器械："+e.eq+"</span><span>"+e.s+"</span>";
+ $("detail").classList.add("on")}
+function renderToday(){$("todayList").innerHTML=EX.map(function(e,i){
+ return '<div class="row" onclick="openDetail('+i+')"><div class="ic">'+e.n[0]+'</div><div><h3>'+e.n+'</h3><p>'+e.m+" · "+e.s+'</p></div><div class="go">›</div></div>'}).join("");
+ $("planList").innerHTML=["推：胸+肩+三头","拉：背+二头","腿：股四+臀+小腿"].map(function(t,i){
+ return '<div class="row" onclick="toast(\'已打开 '+t+'\')"><div class="ic">'+(i+1)+'</div><div><h3>'+t+'</h3><p>6 个动作 · 约 60 分钟</p></div><div class="go">›</div></div>'}).join("");
+ $("libGrid").innerHTML=EX.map(function(e,i){
+ return '<div class="card" onclick="openDetail('+i+')"><div class="ic">🏋</div><h3>'+e.n+'</h3><p>'+e.m+" · "+e.eq+'</p></div>'}).join("")}
+function totals(){var t={k:0,p:0,c:0,f:0};MEALS.forEach(function(m){m.items.forEach(function(x){t.k+=x.k;t.p+=x.p;t.c+=x.c;t.f+=x.f})});return t}
+function renderFood(){var t=totals();$("remain").textContent=Math.max(0,GOAL-t.k);
+ $("ringArc").style.strokeDashoffset=364*(1-Math.min(1,t.k/GOAL));
+ var rows=[["蛋白质",t.p,115,"#ff2e4d"],["碳水",t.c,395,"#ff9500"],["脂肪",t.f,76,"#ffcc00"]];
+ $("macros").innerHTML=rows.map(function(r){return "<div>"+r[0]+" "+r[1]+" / "+r[2]+"g<i><em style='width:"+Math.min(100,r[1]/r[2]*100)+"%;background:"+r[3]+"'></em></i></div>"}).join("");
+ $("meals").innerHTML=MEALS.map(function(m,i){var k=m.items.reduce(function(a,x){return a+x.k},0);
+  return '<div class="meal"><header><h3>'+m.n+'</h3><span class="kcal">'+k+' kcal</span><button class="add" onclick="openFood('+i+')">记录</button></header>'+
+  m.items.map(function(x){return '<div class="food"><span>'+x.n+'</span><span>'+x.k+' kcal</span></div>'}).join("")+"</div>"}).join("")}
+function openFood(i){curMeal=i;$("fTitle").textContent="记录"+MEALS[i].n;
+ $("foodList").innerHTML=FOODS.map(function(x,j){
+  return '<div class="row" onclick="addFood('+j+')"><div class="ic">🍚</div><div><h3>'+x.n+'</h3><p>蛋白 '+x.p+"g · 碳水 "+x.c+"g · 脂肪 "+x.f+'g</p></div><div class="go" style="color:#ff4d67;font-size:15px;font-weight:800">'+x.k+' kcal</div></div>'}).join("");
+ $("foodSheet").classList.add("on")}
+function addFood(j){MEALS[curMeal].items.push(FOODS[j]);renderFood();closeSheet("foodSheet");toast("已加入"+MEALS[curMeal].n)}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function startTrain(){tIdx=0;tSec=0;$("trainSheet").classList.add("on");showEx();tRun=true;$("tPause").textContent="暂停";
+ clearInterval(tTimer);tTimer=setInterval(function(){if(tRun){tSec++;$("tTime").textContent=fmt(tSec)}},1000)}
+function showEx(){var e=EX[tIdx];$("tStep").textContent="动作 "+(tIdx+1)+" / "+EX.length;
+ $("tBar").style.width=(tIdx/EX.length*100)+"%";$("tName").textContent=e.n;$("tSets").textContent=e.m+" · "+e.s}
+function pauseTrain(){tRun=!tRun;$("tPause").textContent=tRun?"暂停":"继续"}
+function nextEx(){tIdx++;if(tIdx>=EX.length){endTrain(true)}else{showEx();toast("下一个："+EX[tIdx].n)}}
+function endTrain(done){clearInterval(tTimer);closeSheet("trainSheet");
+ if(done)toast("打卡成功 · 背+肩完成 · "+fmt(tSec));else if(tSec>0)toast("训练已结束 · "+fmt(tSec))}
+renderToday();renderFood();
+</script></body></html>
