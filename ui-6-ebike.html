@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOLT · 电助力骑行</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#000}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#000;color:#fff;min-height:100dvh}
+  .phone{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;overflow:hidden;background:radial-gradient(110% 46% at 88% -6%,rgba(255,214,0,.30),transparent 55%),radial-gradient(80% 38% at -12% 42%,rgba(255,214,0,.10),transparent 60%),linear-gradient(180deg,#141414,#050505 58%);padding:22px 20px 30px;display:flex;flex-direction:column}
+  .phone:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.018) 46px 47px);pointer-events:none}
+  header,.hero,.panel,.stats,.cta{position:relative;z-index:1}
+  header{display:flex;justify-content:space-between;align-items:flex-start}
+  .brand{font-size:15px;font-weight:950;letter-spacing:.38em}
+  .brand b{color:#ffd600}
+  .sub{margin-top:6px;font-size:11px;color:#9b9b9b;letter-spacing:.18em}
+  .battery{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,214,0,.45);background:rgba(255,214,0,.08);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:850;color:#ffe45c}
+  .battery .cell{width:26px;height:12px;border:1.5px solid #ffd600;border-radius:3px;position:relative;padding:2px}
+  .battery .cell:after{content:"";position:absolute;right:-5px;top:2px;width:3px;height:5px;background:#ffd600;border-radius:1px}
+  .battery .cell i{display:block;height:100%;width:78%;background:#ffd600;border-radius:1px}
+  .hero{margin-top:24px}
+  .kicker{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:850;letter-spacing:.28em;color:#a8a8a8}
+  .kicker i{width:8px;height:8px;border-radius:50%;background:#ffd600;box-shadow:0 0 14px #ffd600}
+  .kicker em{margin-left:auto;font-style:normal;letter-spacing:.06em;color:#777;font-weight:650}
+  .mode-row{display:flex;align-items:flex-end;gap:12px;margin-top:10px}
+  .mode{font-size:54px;line-height:.95;font-weight:950;letter-spacing:-.03em}
+  .mode span{color:#ffd600}
+  .level-badge{margin-bottom:7px;background:#ffd600;color:#000;font-size:12px;font-weight:950;letter-spacing:.12em;padding:6px 9px;border-radius:7px;transform:skewX(-8deg)}
+  .desc{margin-top:9px;color:#a3a3a3;font-size:13px;line-height:1.55}
+  .bike-wrap{margin-top:8px;position:relative}
+  .bike-wrap:before{content:"";position:absolute;left:8%;right:8%;bottom:22px;height:44px;background:radial-gradient(50% 100% at 50% 50%,rgba(255,214,0,var(--ground,.22)),transparent 70%);filter:blur(4px);transition:.45s}
+  svg.bike{width:100%;height:auto;display:block;overflow:visible}
+  .tire{fill:none;stroke:#2b2b2b;stroke-width:11}
+  .rim{fill:none;stroke:#565656;stroke-width:2.5}
+  .spokes{stroke:#4a4a4a;stroke-width:1.6;transform-origin:center;transform-box:fill-box;animation:spin var(--spin,7s) linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .frame{fill:none;stroke:#e8e8e8;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+  .frame-dark{fill:none;stroke:#1c1c1c;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+  .glow{fill:none;stroke:#ffd600;stroke-linecap:round;stroke-linejoin:round;opacity:var(--glow,.35);filter:drop-shadow(0 0 var(--blur,5px) rgba(255,214,0,.95));transition:opacity .4s,stroke-width .4s}
+  .glow-main{stroke-width:var(--glow-w,3)}
+  .battery-tube{fill:#111;stroke:#ffd600;stroke-width:2}
+  .battery-fill{fill:#ffd600;opacity:var(--batt,.55);transition:opacity .4s}
+  .motor{fill:#0a0a0a;stroke:#ffd600;stroke-width:3;filter:drop-shadow(0 0 var(--blur,5px) rgba(255,214,0,.8))}
+  .motor-core{fill:#ffd600;opacity:var(--glow,.35);transition:opacity .4s}
+  .seat,.grip{stroke:#fff;stroke-width:7;stroke-linecap:round}
+  .speed-line{stroke:#ffd600;stroke-width:4;stroke-linecap:round;opacity:var(--line,.15);transition:opacity .4s}
+  .ground-line{stroke:#333;stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round}
+  .panel{margin-top:6px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:26px;padding:20px 18px 16px;backdrop-filter:blur(8px)}
+  .panel-head{display:flex;justify-content:space-between;align-items:center}
+  .panel-head h2{font-size:15px;font-weight:900;letter-spacing:.14em}
+  .panel-head span{font-size:11px;color:#8f8f8f;letter-spacing:.08em}
+  .slider-zone{margin-top:26px;padding:4px 2px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .track{position:relative;height:14px;border-radius:999px;background:#262626;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+  .fill{position:absolute;left:0;top:0;bottom:0;width:40%;border-radius:999px;background:linear-gradient(90deg,#b79500,#ffd600 70%,#fff176);box-shadow:0 0 18px rgba(255,214,0,.55)}
+  .tick{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#3d3d3d;border:2px solid #171717;transform:translate(-50%,-50%);transition:.25s;z-index:2}
+  .tick.on{background:#000;border-color:#ffd600;box-shadow:0 0 0 3px rgba(255,214,0,.25)}
+  .tick.current{width:13px;height:13px;background:#fff;border-color:#ffd600}
+  .thumb{position:absolute;top:50%;left:40%;width:38px;height:38px;border-radius:50%;background:#ffd600;border:5px solid #0a0a0a;box-shadow:0 0 0 2px #ffd600,0 8px 22px rgba(0,0,0,.65),0 0 24px rgba(255,214,0,.55);transform:translate(-50%,-50%);z-index:3;display:grid;place-items:center;color:#000;font-size:15px;font-weight:950;transition:box-shadow .25s}
+  .thumb.dragging{box-shadow:0 0 0 3px #ffd600,0 10px 26px rgba(0,0,0,.7),0 0 38px rgba(255,214,0,.9);cursor:grabbing}
+  .labels{display:flex;justify-content:space-between;margin-top:16px}
+  .labels button{appearance:none;border:0;background:none;color:#777;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em;width:44px;margin:0 -7px;padding:5px 0;cursor:pointer;transition:.25s;text-align:center}
+  .labels button.on{color:#ffd600;transform:translateY(-1px)}
+  .labels button small{display:block;margin-top:3px;font-size:9px;color:#555;font-weight:700}
+  .labels button.on small{color:#c9a900}
+  .stepper{display:flex;gap:10px;margin-top:14px}
+  .stepper button{flex:1;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#eee;border-radius:14px;padding:11px;font:inherit;font-size:13px;font-weight:850;cursor:pointer}
+  .stepper button:active{background:#ffd600;color:#000}
+  .stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:15px 13px;min-width:0}
+  .stat.hero-stat{background:#ffd600;color:#000;border-color:#ffd600}
+  .stat label{display:block;font-size:10px;font-weight:850;letter-spacing:.16em;color:#8b8b8b;white-space:nowrap}
+  .stat.hero-stat label{color:rgba(0,0,0,.62)}
+  .stat .value{margin-top:7px;font-size:31px;line-height:1;font-weight:950;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat .value small{font-size:12px;font-weight:850;letter-spacing:.02em;margin-left:2px}
+  .stat p{margin-top:7px;font-size:10.5px;color:#888;line-height:1.4}
+  .stat.hero-stat p{color:rgba(0,0,0,.62);font-weight:700}
+  .cta{margin-top:14px;width:100%;border:0;border-radius:19px;background:#ffd600;color:#000;padding:17px;font:inherit;font-size:16px;font-weight:950;letter-spacing:.14em;cursor:pointer;box-shadow:0 14px 34px rgba(255,214,0,.22)}
+  .cta:active{transform:scale(.985)}
+  .cta.riding{background:#fff}
+  .foot{position:relative;z-index:1;margin-top:13px;text-align:center;color:#666;font-size:11px;letter-spacing:.08em}
+  .foot b{color:#ffd600;font-variant-numeric:tabular-nums}
+  @media (max-width:360px){.mode{font-size:46px}.stat .value{font-size:26px}.labels button{font-size:10px}}
+</style>
+</head>
+<body>
+<main class="phone" id="app">
+  <header>
+    <div><div class="brand">VOLT<b>·</b>RIDE</div><div class="sub">E-ASSIST CONTROL</div></div>
+    <div class="battery"><span class="cell"><i></i></span>78%</div>
+  </header>
+
+  <section class="hero">
+    <div class="kicker"><i></i>当前助力<em id="conn">● 车机已连接</em></div>
+    <div class="mode-row"><div class="mode" id="modeName">巡航<span>.</span></div><div class="level-badge" id="levelBadge">LEVEL 2</div></div>
+    <p class="desc" id="modeDesc">城市通勤的平衡点：踩踏轻快，续航依然从容。</p>
+
+    <div class="bike-wrap" aria-label="电助力自行车示意图">
+      <svg class="bike" viewBox="0 0 390 215" role="img">
+        <line class="speed-line" x1="8" y1="62" x2="58" y2="62"/>
+        <line class="speed-line" x1="0" y1="92" x2="72" y2="92"/>
+        <line class="speed-line" x1="18" y1="122" x2="62" y2="122"/>
+        <line class="ground-line" x1="18" y1="196" x2="372" y2="196"/>
+        <circle class="tire" cx="88" cy="152" r="42"/>
+        <circle class="rim" cx="88" cy="152" r="34"/>
+        <g class="spokes"><path d="M88 118v68M54 152h68M64 128l48 48M112 128l-48 48" fill="none"/></g>
+        <circle class="tire" cx="306" cy="152" r="42"/>
+        <circle class="rim" cx="306" cy="152" r="34"/>
+        <g class="spokes"><path d="M306 118v68M272 152h68M282 128l48 48M330 128l-48 48" fill="none"/></g>
+        <path class="frame-dark" d="M88 152 L168 82 L258 82 L306 152 M168 82 L196 152 L88 152 M196 152 L258 82"/>
+        <path class="frame" d="M88 152 L168 82 L258 82 L306 152 M168 82 L196 152"/>
+        <path class="glow glow-main" id="glowFrame" d="M168 82 L258 82 L196 152 Z"/>
+        <path class="glow" id="glowRear" stroke-width="3" d="M88 152 L196 152"/>
+        <rect class="battery-tube" x="190" y="91" width="58" height="17" rx="8.5" transform="rotate(49 219 99)"/>
+        <rect class="battery-fill" x="196" y="95" width="42" height="9" rx="4.5" transform="rotate(49 217 99)"/>
+        <path class="frame" d="M258 82 L306 152 M258 82 L268 58"/>
+        <path class="grip" d="M252 54 L282 50"/>
+        <path class="frame" d="M168 82 L160 58"/>
+        <path class="seat" d="M138 55 L178 55"/>
+        <circle class="motor" cx="196" cy="152" r="17"/>
+        <circle class="motor-core" cx="196" cy="152" r="7"/>
+        <path class="glow" stroke-width="4" d="M196 152 L218 172 M196 152 L176 134"/>
+        <circle cx="88" cy="152" r="6" fill="#ddd"/>
+        <circle cx="306" cy="152" r="6" fill="#ddd"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>助力等级</h2><span>拖动 · 自动吸附刻度</span></div>
+    <div class="slider-zone" id="slider" role="slider" tabindex="0" aria-label="助力等级" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2">
+      <div class="track" id="track">
+        <div class="fill" id="fill"></div>
+        <div class="thumb" id="thumb">2</div>
+      </div>
+      <div class="labels" id="labels"></div>
+    </div>
+    <div class="stepper">
+      <button type="button" id="minus">− 降低助力</button>
+      <button type="button" id="plus">提高助力 +</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat hero-stat"><label>预计续航</label><div class="value"><span id="rangeNum">96</span><small>km</small></div><p id="rangeNote">78% 电量 · 平路估算</p></div>
+    <div class="stat"><label>电机功率</label><div class="value"><span id="powerNum">150</span><small>W</small></div><p id="powerNote">峰值输出</p></div>
+    <div class="stat"><label>扭矩</label><div class="value"><span id="torqueNum">45</span><small>Nm</small></div><p id="torqueNote">爬坡助力</p></div>
+  </section>
+
+  <button class="cta" id="rideBtn" type="button">开始骑行 →</button>
+  <p class="foot">当前速度 <b id="speedNum">0.0</b> km/h · 限速 <b id="limitNum">25</b> km/h · 演示数据</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var LEVELS=[
+    {name:"关闭",en:"OFF",range:142,power:0,torque:0,limit:0,desc:"纯人力骑行，电机完全待命，把电量留给回程。",glow:.06,blur:1,glowW:1.5,ground:.03,line:0,spin:"14s",batt:.18},
+    {name:"节能",en:"ECO",range:118,power:80,torque:28,limit:18,desc:"轻轻推一把，适合长距离和想多留一点电的时候。",glow:.28,blur:4,glowW:2.5,ground:.12,line:.12,spin:"9s",batt:.38},
+    {name:"巡航",en:"TOUR",range:96,power:150,torque:45,limit:25,desc:"城市通勤的平衡点：踩踏轻快，续航依然从容。",glow:.55,blur:7,glowW:3.5,ground:.22,line:.28,spin:"6.5s",batt:.55},
+    {name:"运动",en:"SPORT",range:74,power:250,torque:62,limit:25,desc:"起步和爬坡明显有劲，通勤赶时间就用这一档。",glow:.78,blur:10,glowW:4.5,ground:.34,line:.5,spin:"4.5s",batt:.72},
+    {name:"涡轮",en:"TURBO",range:52,power:400,torque:80,limit:25,desc:"陡坡和逆风的主场，电量消耗也随之加快。",glow:.94,blur:14,glowW:5.5,ground:.46,line:.75,spin:"3s",batt:.88},
+    {name:"狂暴",en:"BOOST",range:34,power:600,torque:95,limit:25,desc:"短时全功率爆发，只为最陡的那一段路。",glow:1,blur:19,glowW:7,ground:.58,line:1,spin:"1.8s",batt:1}
+  ];
+  var app=document.getElementById("app");
+  var slider=document.getElementById("slider");
+  var track=document.getElementById("track");
+  var fill=document.getElementById("fill");
+  var thumb=document.getElementById("thumb");
+  var labels=document.getElementById("labels");
+  var ticks=[];
+  var current=2, shown={range:96,power:150,torque:45}, raf=null, dragging=false, riding=false, speed=0, speedTimer=null;
+
+  LEVELS.forEach(function(lv,i){
+    var t=document.createElement("span");
+    t.className="tick"; t.style.left=(i/(LEVELS.length-1)*100)+"%";
+    track.insertBefore(t,thumb); ticks.push(t);
+    var b=document.createElement("button");
+    b.type="button"; b.innerHTML=lv.name+"<small>"+lv.en+"</small>";
+    b.addEventListener("click",function(){setLevel(i,true);});
+    labels.appendChild(b);
+  });
+
+  function paintSlider(pct){
+    fill.style.width=pct+"%";
+    thumb.style.left=pct+"%";
+  }
+  function rollTo(target){
+    if(raf) cancelAnimationFrame(raf);
+    var from={range:shown.range,power:shown.power,torque:shown.torque};
+    var start=null, dur=520;
+    function frame(ts){
+      if(!start) start=ts;
+      var k=Math.min(1,(ts-start)/dur);
+      var e=1-Math.pow(1-k,3);
+      shown.range=from.range+(target.range-from.range)*e;
+      shown.power=from.power+(target.power-from.power)*e;
+      shown.torque=from.torque+(target.torque-from.torque)*e;
+      document.getElementById("rangeNum").textContent=Math.round(shown.range);
+      document.getElementById("powerNum").textContent=Math.round(shown.power);
+      document.getElementById("torqueNum").textContent=Math.round(shown.torque);
+      if(k<1) raf=requestAnimationFrame(frame);
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  function setLevel(i,animate){
+    current=Math.max(0,Math.min(LEVELS.length-1,Math.round(i)));
+    var lv=LEVELS[current];
+    var pct=current/(LEVELS.length-1)*100;
+    if(animate){
+      fill.style.transition="width .38s cubic-bezier(.22,1,.36,1)";
+      thumb.style.transition="left .38s cubic-bezier(.22,1,.36,1),box-shadow .25s";
+    }else{
+      fill.style.transition="none"; thumb.style.transition="box-shadow .25s";
+    }
+    paintSlider(pct);
+    thumb.textContent=current;
+    slider.setAttribute("aria-valuenow",String(current));
+    ticks.forEach(function(t,j){t.className="tick"+(j<current?" on":j===current?" on current":"");});
+    Array.prototype.forEach.call(labels.children,function(b,j){b.className=j===current?"on":"";});
+    document.getElementById("modeName").innerHTML=lv.name+"<span>.</span>";
+    document.getElementById("levelBadge").textContent="LEVEL "+current+" · "+lv.en;
+    document.getElementById("modeDesc").textContent=lv.desc;
+    document.getElementById("limitNum").textContent=lv.limit;
+    document.getElementById("rangeNote").textContent=current===0?"纯人力 · 不耗电":"78% 电量 · 平路估算";
+    document.getElementById("powerNote").textContent=current===0?"电机待命":"峰值输出";
+    document.getElementById("torqueNote").textContent=current>=4?"陡坡强推":"爬坡助力";
+    app.style.setProperty("--glow",lv.glow);
+    app.style.setProperty("--blur",lv.blur+"px");
+    app.style.setProperty("--glow-w",lv.glowW);
+    app.style.setProperty("--ground",lv.ground);
+    app.style.setProperty("--line",lv.line);
+    app.style.setProperty("--spin",lv.spin);
+    app.style.setProperty("--batt",lv.batt);
+    rollTo(lv);
+    if(navigator.vibrate) navigator.vibrate(8);
+  }
+  function levelFromEvent(ev){
+    var r=track.getBoundingClientRect();
+    var raw=(ev.clientX-r.left)/r.width;
+    raw=Math.max(0,Math.min(1,raw));
+    return {raw:raw,level:Math.round(raw*(LEVELS.length-1))};
+  }
+  slider.addEventListener("pointerdown",function(ev){
+    if(ev.target.closest(".labels")) return;
+    dragging=true; thumb.classList.add("dragging");
+    slider.setPointerCapture(ev.pointerId);
+    var p=levelFromEvent(ev);
+    if(p.level!==current) setLevel(p.level,false);
+    var snap=p.level/(LEVELS.length-1);
+    paintSlider((p.raw*.35+snap*.65)*100);
+    ev.preventDefault();
+  });
+  slider.addEventListener("pointermove",function(ev){
+    if(!dragging) return;
+    var p=levelFromEvent(ev);
+    if(p.level!==current) setLevel(p.level,false);
+    var snap=p.level/(LEVELS.length-1);
+    paintSlider((p.raw*.35+snap*.65)*100);
+  });
+  function endDrag(ev){
+    if(!dragging) return;
+    dragging=false; thumb.classList.remove("dragging");
+    setLevel(levelFromEvent(ev).level,true);
+  }
+  slider.addEventListener("pointerup",endDrag);
+  slider.addEventListener("pointercancel",endDrag);
+  slider.addEventListener("keydown",function(ev){
+    if(ev.key==="ArrowRight"||ev.key==="ArrowUp"){setLevel(current+1,true);ev.preventDefault();}
+    if(ev.key==="ArrowLeft"||ev.key==="ArrowDown"){setLevel(current-1,true);ev.preventDefault();}
+  });
+  document.getElementById("minus").addEventListener("click",function(){setLevel(current-1,true);});
+  document.getElementById("plus").addEventListener("click",function(){setLevel(current+1,true);});
+
+  var rideBtn=document.getElementById("rideBtn");
+  rideBtn.addEventListener("click",function(){
+    riding=!riding;
+    rideBtn.textContent=riding?"■ 结束骑行":"开始骑行 →";
+    rideBtn.className="cta"+(riding?" riding":"");
+    if(speedTimer) clearInterval(speedTimer);
+    speedTimer=setInterval(function(){
+      var target=riding?LEVELS[current].limit*(0.82+Math.random()*0.14):0;
+      speed+=(target-speed)*0.16;
+      if(!riding&&speed<0.05){speed=0;clearInterval(speedTimer);}
+      document.getElementById("speedNum").textContent=speed.toFixed(1);
+    },140);
+  });
+
+  setLevel(2,false);
+})();
+</script>
+</body>
+</html>
